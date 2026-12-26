@@ -33,7 +33,7 @@ final class DockHoverKernel {
     private let timerTolerance = 0.05
     /// How far outside the open panel's frame the pointer may travel while the preview stays alive.
     private let keepMargin: CGFloat = 10
-    private var hovered: DockItemId?
+    private(set) var hovered: DockItemId?
     private var pendingSince: Double?
 
     init(delay: Double) {
@@ -76,6 +76,13 @@ final class DockHoverKernel {
         }
         self.pendingSince = nil
         return .show(hovered)
+    }
+
+    /// Marks `id` as actively hovered and already shown (no pending delay), e.g. when a Dock icon
+    /// click opens its preview immediately while still letting pointer travel dismiss it normally.
+    func setShown(_ id: DockItemId) {
+        hovered = id
+        pendingSince = nil
     }
 
     func reset() {

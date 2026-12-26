@@ -9,7 +9,10 @@ thumbnails above the icon — the Windows taskbar preview behaviour.
   another icon restarts the delay; leaving the Dock band hides any open preview at once.
 - The open panel acts as a keep-alive zone (`keepRect`): moving the pointer from the icon onto the
   panel keeps the preview, mirroring Windows, where the preview stays while the pointer travels from
-  the taskbar button onto it.
+  the taskbar button onto it. Clicking a Dock icon opens its preview immediately (skipping the hover
+delay) without pinning it, so moving the pointer off the icon and panel dismisses the preview
+automatically; clicking the same icon again while visible, or clicking anywhere else, also
+dismisses it.
 
 ## Gating (all must hold to show)
 
@@ -53,9 +56,8 @@ for the screen shrinks proportionally instead of dropping windows. The panel joi
 rides over full-screen apps (`.fullScreenAuxiliary`). Thumbnails are clickable: clicking one focuses
 that window (owning app activates, exact window raises and keys); the kernel's `keepRect` grace keeps
 the panel alive while the pointer rests on it, so the pointer can travel from the Dock icon to a
-thumbnail without the preview vanishing. **Clicking a Dock icon pins the panel** (frozen against
-mouse travel) so the pointer can be taken off the Dock and then used to pick a thumbnail; clicking
-a thumbnail, clicking the same icon again, or clicking anywhere else releases the pin.
+thumbnail without the preview vanishing. Clicking a Dock icon opens its preview immediately without
+pinning it, so moving the pointer off the icon and panel dismisses it automatically.
 
 Windows-parity details on each thumbnail:
 

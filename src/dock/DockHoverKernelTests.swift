@@ -79,4 +79,18 @@ final class DockHoverKernelTests: XCTestCase {
         let items = [item("a", x: 100)]
         XCTAssertEqual(kernel.pointerMoved(CGPoint(x: 400, y: 30), band: band, items: items, keepRect: nil, now: 10), .none)
     }
+
+    func testSetShownAllowsPointerDepartureToHide() {
+        let kernel = DockHoverKernel(delay: 0.4)
+        let items = [item("a", x: 100), item("b", x: 200)]
+        let panelFrame = CGRect(x: 60, y: 80, width: 200, height: 160)
+        kernel.setShown(id("a"))
+        XCTAssertEqual(kernel.hovered, id("a"))
+        // Resting on the icon or the open panel keeps it alive.
+        XCTAssertEqual(kernel.pointerMoved(CGPoint(x: 120, y: 30), band: band, items: items, keepRect: panelFrame, now: 10), .none)
+        XCTAssertEqual(kernel.pointerMoved(CGPoint(x: 150, y: 120), band: band, items: items, keepRect: panelFrame, now: 10.1), .none)
+        // Moving away to another app dismisses automatically without needing a click.
+        XCTAssertEqual(kernel.pointerMoved(CGPoint(x: 500, y: 500), band: band, items: items, keepRect: panelFrame, now: 10.2), .hide)
+        XCTAssertNil(kernel.hovered)
+    }
 }

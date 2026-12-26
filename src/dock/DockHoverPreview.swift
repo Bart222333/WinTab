@@ -22,9 +22,6 @@ enum DockHoverPreview {
     private static var workspaceObservers: [NSObjectProtocol] = []
     private static var pendingShow: DispatchWorkItem?
     private static var showToken: UInt64 = 0
-    /// A Dock-icon click pins the preview: the panel freezes (mouse travel no longer hides it)
-    /// until a thumbnail is clicked, the same icon is clicked again, or a click lands elsewhere.
-    private static var pinnedIconId: DockItemId?
 
     static func observe() {
         guard kernel == nil else { return }
@@ -36,9 +33,9 @@ enum DockHoverPreview {
             return event
         }
         if let local { monitors.append(local) }
-        // Clicking a Dock icon pins the preview; clicking elsewhere dismisses it. Global sees
-        // clicks destined to other processes (the Dock, other apps), local sees ours — the panel's
-        // own clicks are left to the thumbnails' catchers.
+        // Clicking a Dock icon opens its preview immediately (without pinning); clicking elsewhere
+        // dismisses it. Global sees clicks destined to other processes (the Dock, other apps),
+        // local sees ours — the panel's own clicks are left to the thumbnails' catchers.
         let globalDown = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { _ in
             handleDockClick(point: NSEvent.mouseLocation)
         }
@@ -46,11 +43,11 @@ enum DockHoverPreview {
         // Right-clicking a Dock icon opens macOS's context menu; dismiss the preview immediately so
         // it never overlaps or covers the system menu.
         let globalRightDown = NSEvent.addGlobalMonitorForEvents(matching: .rightMouseDown) { _ in
-            unpinAndHide()
+            dismissPreview()
         }
         if let globalRightDown { monitors.append(globalRightDown) }
         let localRightDown = NSEvent.addLocalMonitorForEvents(matching: .rightMouseDown) { event in
-            unpinAndHide()
+            dismissPreview()
             return event
         }
         if let localRightDown { monitors.append(localRightDown) }
@@ -58,7 +55,7 @@ enum DockHoverPreview {
             if let panel = DockPreviewPanel.shared, panel.isVisible, panel.frame.contains(NSEvent.mouseLocation) {
                 return event
             }
-            unpinAndHide()
+            dismissPreview()
             return event
         }
         if let localDown { monitors.append(localDown) }
@@ -72,7 +69,6 @@ enum DockHoverPreview {
     /// The General-tab switch flipped: drop any pending show and the open panel. The next pointer
     /// sample re-arms everything when the preference is on again.
     static func preferenceChanged() {
-        pinnedIconId = nil
         invalidatePending()
         kernel = DockHoverKernel(delay: Double(hoverDelayInMs) / 1000)
         DockPreviewPanel.shared?.hide()
@@ -84,8 +80,6 @@ enum DockHoverPreview {
             hideEverything(kernel: kernel)
             return
         }
-        // A pinned panel is frozen: only clicks decide its fate while it stays up.
-        if pinnedIconId != nil { return }
         guard !SwitcherSession.isActive, !ScreenLockEvents.isScreenLocked, MissionControl.state() == .inactive else {
             hideEverything(kernel: kernel)
             return
@@ -124,28 +118,28 @@ enum DockHoverPreview {
         DockPreviewPanel.shared?.hide()
     }
 
-    /// A click on a Dock icon pins that icon's preview immediately (no hover delay); a second
-    /// click on the same icon, or a click anywhere else, releases it. Uses a small vertical slop so
-    /// clicks hitting a magnified Dock icon still resolve accurately.
+    /// A click on a Dock icon opens that icon's preview immediately (no hover delay) without
+    /// pinning it, so moving the pointer off the icon and panel dismisses it automatically.
+    /// Clicking the same icon while its preview is already visible, or clicking anywhere outside
+    /// the Dock icons, dismisses it. Uses a small vertical slop so clicks hitting a magnified Dock
+    /// icon still resolve accurately.
     private static func handleDockClick(point: CGPoint) {
         guard Preferences.dockPreviewEnabled else { return }
         let icons = DockGeometry.current
         guard let icon = icons.first(where: { $0.rect.insetBy(dx: -4, dy: -16).contains(point) }), icon.pid != nil else {
-            unpinAndHide()
+            dismissPreview()
             return
         }
-        guard pinnedIconId != icon.id else {
-            unpinAndHide()
+        if DockPreviewPanel.shared?.isVisible == true, kernel?.hovered == icon.id {
+            dismissPreview()
             return
         }
-        pinnedIconId = icon.id
-        kernel?.reset()
         invalidatePending()
+        kernel?.setShown(icon.id)
         showPreview(for: icon.id)
     }
 
-    private static func unpinAndHide() {
-        pinnedIconId = nil
+    private static func dismissPreview() {
         invalidatePending()
         kernel?.reset()
         DockPreviewPanel.shared?.hide()
@@ -221,7 +215,7 @@ enum DockHoverPreview {
         let thumbnails = zip(captured, layout.thumbnails).map { (window: $0, frame: $1) }
         panel.onThumbnailClick = { pid, wid in
             focusClickedWindow(pid: pid, wid: wid)
-            unpinAndHide()
+            dismissPreview()
         }
         panel.onCloseClick = { pid, wid in
             let closed = closeClickedWindow(pid: pid, wid: wid)
