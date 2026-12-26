@@ -285,6 +285,11 @@
 "Dock hover preview" = "Dock hover preview";
 "Dock preview delay" = "Dock preview delay";
 "Dock preview size" = "Dock preview size";
+"Left Half" = "Left Half";
+"Right Half" = "Right Half";
+"Next Display" = "Next Display";
+"Previous Display" = "Previous Display";
+"Minimize Window" = "Minimize Window";
 
 /* No comment provided by engineer. */
 "Don't hide" = "Don't hide";

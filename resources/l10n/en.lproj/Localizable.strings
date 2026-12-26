@@ -48,6 +48,11 @@
 "Dock hover preview" = "Dock hover preview";
 "Dock preview delay" = "Dock preview delay";
 "Dock preview size" = "Dock preview size";
+"Left Half" = "Left Half";
+"Right Half" = "Right Half";
+"Next Display" = "Next Display";
+"Previous Display" = "Previous Display";
+"Minimize Window" = "Minimize Window";
 "Show window thumbnails above the Dock icon when the pointer rests on a running app's icon." = "Show window thumbnails above the Dock icon when the pointer rests on a running app's icon.";
 "and press" = "and press";
 "Animations" = "Animations";

@@ -90,6 +90,20 @@ enum DockWindowCaptures {
                                                        pid: appPid, windowID: entry.wid))
                 }
             }
+            // Drop untitled solid-color helper windows (e.g. 64Gram/Qt's hidden 500x500 grey box)
+            // when the app also has at least one real titled or non-solid window.
+            let hasRealContentWindow = captured.contains { ($0.title != nil) || !isNearlySolidColor($0.image) }
+            if captured.count > 1 && hasRealContentWindow {
+                captured.removeAll { $0.title == nil && isNearlySolidColor($0.image) }
+                // Re-mark frontmost if the ghost window sat at index 0.
+                if !captured.contains(where: { $0.isFrontmost }), let first = captured.first {
+                    captured[0] = DockCapturedWindow(
+                        image: first.image, size: first.size,
+                        title: first.title, appName: first.appName, icon: first.icon,
+                        isFrontmost: true, pid: first.pid, windowID: first.windowID
+                    )
+                }
+            }
             if captured.isEmpty {
                 Logger.debug { "DockPreview: captured 0/\(windows.count) windows for \(appName ?? "pid \(appPid)") (offSpace=\(usedOffSpaceFallback))" }
             }
@@ -269,5 +283,28 @@ enum DockWindowCaptures {
         }
         context.draw(image, in: CGRect(origin: .zero, size: size))
         return context.makeImage() ?? image
+    }
+
+    /// Samples an image into a tiny 8x8 bitmap to detect blank/solid-color ghost windows (like Qt's
+    /// grey placeholder windows) without scanning full resolution pixels.
+    private static func isNearlySolidColor(_ image: CGImage) -> Bool {
+        let sampleSide = 8
+        var buf = [UInt8](repeating: 0, count: sampleSide * sampleSide * 4)
+        guard let ctx = CGContext(
+            data: &buf, width: sampleSide, height: sampleSide,
+            bitsPerComponent: 8, bytesPerRow: sampleSide * 4,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return false }
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: sampleSide, height: sampleSide))
+        var minR = 255, maxR = 0, minG = 255, maxG = 0, minB = 255, maxB = 0
+        for i in 0..<(sampleSide * sampleSide) {
+            let p = i * 4
+            let r = Int(buf[p]), g = Int(buf[p + 1]), b = Int(buf[p + 2])
+            if r < minR { minR = r }; if r > maxR { maxR = r }
+            if g < minG { minG = g }; if g > maxG { maxG = g }
+            if b < minB { minB = b }; if b > maxB { maxB = b }
+        }
+        return (maxR - minR) <= 8 && (maxG - minG) <= 8 && (maxB - minB) <= 8
     }
 }

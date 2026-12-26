@@ -54,6 +54,7 @@ class PreferencesEvents {
         #endif
         TrackpadEvents.toggle(Preferences.nextWindowGesture != .disabled)
         DockHoverPreview.observe()
+        WindowSnapper.observe()
         #if DEBUG
         guard !Preferences.qaPristine && !QaLifecycle.enabled else { return }
         #endif

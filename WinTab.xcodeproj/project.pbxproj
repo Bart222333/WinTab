@@ -295,6 +295,7 @@
 		D0C000000000000000000102 /* DockPreviewLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C000000000000000000002 /* DockPreviewLayout.swift */; };
 		D0C000000000000000000202 /* DockPreviewLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C000000000000000000002 /* DockPreviewLayout.swift */; };
 		D0C000000000000000000103 /* DockGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C000000000000000000003 /* DockGeometry.swift */; };
+		D0C000000000000000000120 /* WindowSnapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C000000000000000000020 /* WindowSnapper.swift */; };
 		D0C000000000000000000104 /* DockWindowCaptures.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C000000000000000000004 /* DockWindowCaptures.swift */; };
 		D0C000000000000000000105 /* DockPreviewPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C000000000000000000005 /* DockPreviewPanel.swift */; };
 		D0C000000000000000000106 /* DockHoverPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C000000000000000000006 /* DockHoverPreview.swift */; };
@@ -733,6 +734,7 @@
 		D0C000000000000000000001 /* DockHoverKernel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DockHoverKernel.swift; sourceTree = "<group>"; };
 		D0C000000000000000000002 /* DockPreviewLayout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DockPreviewLayout.swift; sourceTree = "<group>"; };
 		D0C000000000000000000003 /* DockGeometry.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DockGeometry.swift; sourceTree = "<group>"; };
+		D0C000000000000000000020 /* WindowSnapper.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WindowSnapper.swift; sourceTree = "<group>"; };
 		D0C000000000000000000004 /* DockWindowCaptures.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DockWindowCaptures.swift; sourceTree = "<group>"; };
 		D0C000000000000000000005 /* DockPreviewPanel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DockPreviewPanel.swift; sourceTree = "<group>"; };
 		D0C000000000000000000006 /* DockHoverPreview.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DockHoverPreview.swift; sourceTree = "<group>"; };
@@ -1859,6 +1861,7 @@
 				D0C000000000000000000001 /* DockHoverKernel.swift */,
 				D0C000000000000000000002 /* DockPreviewLayout.swift */,
 				D0C000000000000000000003 /* DockGeometry.swift */,
+				D0C000000000000000000020 /* WindowSnapper.swift */,
 				D0C000000000000000000004 /* DockWindowCaptures.swift */,
 				D0C000000000000000000005 /* DockPreviewPanel.swift */,
 				D0C000000000000000000006 /* DockHoverPreview.swift */,
@@ -2450,6 +2453,7 @@
 				D0C000000000000000000101 /* DockHoverKernel.swift in Sources */,
 				D0C000000000000000000102 /* DockPreviewLayout.swift in Sources */,
 				D0C000000000000000000103 /* DockGeometry.swift in Sources */,
+				D0C000000000000000000120 /* WindowSnapper.swift in Sources */,
 				D0C000000000000000000104 /* DockWindowCaptures.swift in Sources */,
 				D0C000000000000000000105 /* DockPreviewPanel.swift in Sources */,
 				D0C000000000000000000106 /* DockHoverPreview.swift in Sources */,

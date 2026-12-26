@@ -40,6 +40,17 @@ class Menubar {
         permissionCalloutMenuItems = [permissionCalloutMenuItem, calloutSeparator]
         addMenuItem(NSLocalizedString("Show", comment: "Menubar option"), #selector(App.showUiFromShortcut0), "", App.self)
         menu.addItem(NSMenuItem.separator())
+        let leftItem = addMenuItem(NSLocalizedString("Left Half", comment: "Menubar option"), #selector(snapLeftHalf), "\u{F702}", self)
+        leftItem.keyEquivalentModifierMask = [.control, .option]
+        let rightItem = addMenuItem(NSLocalizedString("Right Half", comment: "Menubar option"), #selector(snapRightHalf), "\u{F703}", self)
+        rightItem.keyEquivalentModifierMask = [.control, .option]
+        let nextDisplayItem = addMenuItem(NSLocalizedString("Next Display", comment: "Menubar option"), #selector(moveToNextDisplay), "\u{F703}", self)
+        nextDisplayItem.keyEquivalentModifierMask = [.control, .option, .command]
+        let prevDisplayItem = addMenuItem(NSLocalizedString("Previous Display", comment: "Menubar option"), #selector(moveToPreviousDisplay), "\u{F702}", self)
+        prevDisplayItem.keyEquivalentModifierMask = [.control, .option, .command]
+        let minimizeItem = addMenuItem(NSLocalizedString("Minimize Window", comment: "Menubar option"), #selector(minimizeFocusedWindow), "q", self)
+        minimizeItem.keyEquivalentModifierMask = [.option]
+        menu.addItem(NSMenuItem.separator())
         addMenuItem(NSLocalizedString("Settings…", comment: "Menubar option"), #selector(App.showSettingsWindow), ",", App.self)
         addMenuItem(NSLocalizedString("Check permissions…", comment: "Menubar option"), #selector(App.checkPermissions), "", App.self)
         menu.addItem(NSMenuItem.separator())
@@ -69,6 +80,26 @@ class Menubar {
 
     @objc private static func quit(_ sender: NSMenuItem) {
         App.shared.terminate(sender)
+    }
+
+    @objc private static func snapLeftHalf() {
+        WindowSnapper.snapLeftHalf()
+    }
+
+    @objc private static func snapRightHalf() {
+        WindowSnapper.snapRightHalf()
+    }
+
+    @objc private static func moveToNextDisplay() {
+        WindowSnapper.moveToNextDisplay()
+    }
+
+    @objc private static func moveToPreviousDisplay() {
+        WindowSnapper.moveToPreviousDisplay()
+    }
+
+    @objc private static func minimizeFocusedWindow() {
+        WindowSnapper.minimizeFocusedWindow()
     }
 
     #if DEBUG
