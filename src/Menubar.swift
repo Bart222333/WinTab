@@ -55,6 +55,7 @@ class Menubar {
         addMenuItem(NSLocalizedString("Check permissions…", comment: "Menubar option"), #selector(App.checkPermissions), "", App.self)
         menu.addItem(NSMenuItem.separator())
         addMenuItem(String(format: NSLocalizedString("About %@", comment: "Menubar option. %@ is WinTab"), App.name), #selector(presentApplicationInfo), "", self)
+        addMenuItem(NSLocalizedString("Check for Updates…", comment: "Menubar option"), #selector(WinTabUpdateChecker.checkInteractive), "", WinTabUpdateChecker.self)
         upgradeToProMenuItem = addMenuItem(NSLocalizedString("Get Pro", comment: "Menubar option"), App.upgradeToProAction, "", App.self)
         upgradeToProMenuItem.view = UpgradeMenuItemView()
         myAccountMenuItem = addMenuItem(NSLocalizedString("My Account", comment: ""), App.openAccountAction, "", App.self)
@@ -68,6 +69,7 @@ class Menubar {
         // the WindowServer has already laid the menubar out at its imageless default size, then
         // invalidates NSStatusBarContentView mid-FBS-scene-update — `_NSDetectedLayoutRecursion`.
         applyMenubarIconPreferences()
+        WinTabUpdateChecker.checkInBackgroundIfNeeded()
         #if DEBUG
         installQAMenuMiddleClickMonitor()
         #endif
@@ -213,6 +215,7 @@ class Menubar {
         // however, must still allow preference changes to recreate the status item.
         guard isInitialized else { return }
         applyMenubarIconPreferences()
+        WinTabUpdateChecker.checkInBackgroundIfNeeded()
         if let menubarIconDropdown = GeneralTab.menubarIconDropdown {
             menubarIconDropdown.isEnabled = Preferences.menubarIconShown
         }
