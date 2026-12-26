@@ -7,7 +7,7 @@ enum MenubarIconPreference: CaseIterable, MacroPreference {
     case legacyFilled
     case legacyColored
 
-    static let defaultIcon = Self.colored
+    static let defaultIcon = Self.outlined
     static let displayOrder = [defaultIcon] + allCases.filter { $0 != defaultIcon }
 
     var isTemplate: Bool { self != .colored && self != .legacyColored }
