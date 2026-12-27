@@ -124,9 +124,6 @@ class Appearance {
         }
         let tilesPanelRatio = (NSScreen.preferred.frame.width * maxWidthOnScreen) / (NSScreen.preferred.frame.height * maxHeightOnScreen)
         (windowMinWidthInRow, windowMaxWidthInRow) = AppearanceTestable.goodValuesForThumbnailsWidthMinMax(tilesPanelRatio, rowsCount)
-        if isHorizontalScreen {
-            windowMaxWidthInRow = min(0.32, max(0.28, windowMaxWidthInRow * 1.18))
-        }
     }
 
     private static func appIconsSize(_ size: AppearanceSizePreference) {

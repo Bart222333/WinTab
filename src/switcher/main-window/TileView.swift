@@ -594,7 +594,7 @@ class TileView: FlippedView {
         let insets = Appearance.edgeInsetsSize * 2
         let fixedWidth: CGFloat?
         switch Preferences.effectiveAppearanceStyle(SwitcherSession.activeShortcutIndex) {
-        case .thumbnails: fixedWidth = maxThumbnailWidth() - insets
+        case .thumbnails: fixedWidth = thumbnailLimit().width
         case .titles: fixedWidth = maxThumbnailWidth() - insets
         case .appIcons: fixedWidth = Appearance.iconSize
         }
@@ -668,8 +668,12 @@ class TileView: FlippedView {
     }
 
     private static func thumbnailLimit() -> CGSize {
-        CGSize(width: maxThumbnailWidth() - Appearance.edgeInsetsSize * 2,
-            height: maxThumbnailHeight() - Appearance.edgeInsetsSize * 2 - Appearance.intraCellPadding - Appearance.iconSize)
+        let maxWidth = maxThumbnailWidth() - Appearance.edgeInsetsSize * 2
+        let height = maxThumbnailHeight() - Appearance.edgeInsetsSize * 2 - Appearance.intraCellPadding - Appearance.iconSize
+        let width = Preferences.effectiveAppearanceStyle(SwitcherSession.activeShortcutIndex) == .thumbnails
+            ? min(maxWidth, (height * 1.1).rounded())
+            : maxWidth
+        return CGSize(width: width, height: height)
     }
 
     static func iconSize(_ screen: NSScreen = NSScreen.preferred) -> NSSize {
