@@ -1,149 +1,382 @@
 import Cocoa
 
 class AboutTab {
+    static let websiteURL = "https://github.com/Bart222333/WinTab"
+    static let websiteDisplay = "github.com/Bart222333/WinTab"
+
     static func makeContentView(_ fitToContent: Bool = true, _ showFeedbackButton: Bool = true, _ centerHero: Bool = false) -> NSView {
-        let appIcon = LightImageView()
-        appIcon.translatesAutoresizingMaskIntoConstraints = false
-        let appIconSize = NSSize(width: 128, height: 128)
-        appIcon.updateContents(.cgImage(App.appIcon), appIconSize)
-        appIcon.fit(128, 128)
-        let appText = StackView([
-            BoldLabel(App.name),
-            NSTextField(labelWithString: NSLocalizedString("Version", comment: "") + " " + App.version),
-            NSTextField(labelWithString: App.licence),
-            HyperlinkLabel(NSLocalizedString("Website", comment: ""), Endpoints.website),
-            HyperlinkLabel(NSLocalizedString("Source code", comment: ""), App.repository),
-        ], .vertical)
-        appText.spacing = GridView.interPadding / 2
-        let rowToSeparate = 3
-        appText.views[rowToSeparate].topAnchor.constraint(equalTo: appText.views[rowToSeparate - 1].bottomAnchor, constant: GridView.interPadding).isActive = true
-        let appInfo = NSStackView(views: [appIcon, appText])
-        appIcon.translatesAutoresizingMaskIntoConstraints = false
-        appInfo.spacing = GridView.interPadding
-        appInfo.alignment = .centerY
-        let supportProject = makeSupportProjectButton()
-        let checkUpdate = makeCheckUpdateButton()
-        let actionsRow = NSStackView(views: [checkUpdate, supportProject])
-        actionsRow.spacing = 10
-        let rows = [[appInfo], [actionsRow]]
-        let grid = GridView(rows, 0)
-        if centerHero {
-            grid.cell(atColumnIndex: 0, rowIndex: 0).xPlacement = .center
-        }
-        let supportProjectCell = grid.cell(atColumnIndex: 0, rowIndex: showFeedbackButton ? 2 : 1)
-        supportProjectCell.xPlacement = .center
-        if fitToContent {
-            grid.fit()
-        }
-        return grid
+        AboutCardView()
     }
 
     static func makeCheckUpdateButton() -> NSButton {
-        let button = makeButtonWithIcon(NSLocalizedString("Check for Updates…", comment: ""), #selector(WinTabUpdateChecker.checkInteractive), "arrow.triangle.2.circlepath", nil, WinTabUpdateChecker.self)
-        styleSupportProjectButton(button)
-        return button
-    }
-
-    static func makeSupportProjectButton() -> NSButton {
-        let button = makeButtonWithIcon(NSLocalizedString("Support this project", comment: ""), App.supportProjectAction, "heart.fill", .red, App.self)
-        styleSupportProjectButton(button)
-        return button
-    }
-
-    private static func styleSupportProjectButton(_ button: NSButton) {
-        button.bezelStyle = .rounded
-        button.translatesAutoresizingMaskIntoConstraints = false
-    }
-
-    private static func makeButtonWithIcon(_ title: String, _ selector: Selector, _ symbolName: String?, _ color: NSColor? = nil, _ target: AnyObject? = nil) -> NSButton {
-        let button = NSButton(title: title, target: target, action: selector)
-        if #available(macOS 26.0, *), let symbolName {
-            button.image = NSImage(systemSymbolName: symbolName, accessibilityDescription: nil)
-            button.imagePosition = .imageLeading
-            if let color {
-                button.image = button.image?.withSymbolConfiguration(.init(paletteColors: [color]))
-            }
-        }
+        let button = BrandActionButton(
+            title: NSLocalizedString("Check for Updates…", comment: ""),
+            symbolName: "arrow.triangle.2.circlepath",
+            target: WinTabUpdateChecker.self,
+            action: #selector(WinTabUpdateChecker.checkInteractive)
+        )
         return button
     }
 }
 
+/// Minimalist, centered About content view featuring the app icon, title + version capsule,
+/// branded Check for Updates button, and website link.
+private final class AboutCardView: NSView {
+    private let glowLayer = CAGradientLayer()
+    private let versionPill = NSView()
+    private let versionLabel = NSTextField(labelWithString: "v\(App.version)")
+    private let divider = NSView()
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        translatesAutoresizingMaskIntoConstraints = false
+        wantsLayer = true
+
+        glowLayer.startPoint = CGPoint(x: 0.5, y: 1.0)
+        glowLayer.endPoint = CGPoint(x: 0.5, y: 0.0)
+        layer?.addSublayer(glowLayer)
+
+        let iconContainer = NSView()
+        iconContainer.translatesAutoresizingMaskIntoConstraints = false
+        iconContainer.wantsLayer = true
+        iconContainer.shadow = {
+            let s = NSShadow()
+            s.shadowBlurRadius = 16
+            s.shadowOffset = NSSize(width: 0, height: -5)
+            s.shadowColor = NSColor.black.withAlphaComponent(0.20)
+            return s
+        }()
+
+        let appIcon = LightImageView()
+        appIcon.translatesAutoresizingMaskIntoConstraints = false
+        let iconSize = NSSize(width: 96, height: 96)
+        appIcon.updateContents(.cgImage(App.appIcon), iconSize)
+        appIcon.fit(96, 96)
+        iconContainer.addSubview(appIcon)
+
+        let nameLabel = NSTextField(labelWithString: App.name)
+        nameLabel.font = NSFont.systemFont(ofSize: 20, weight: .bold)
+        nameLabel.textColor = .labelColor
+        nameLabel.alignment = .center
+        nameLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        versionPill.translatesAutoresizingMaskIntoConstraints = false
+        versionPill.wantsLayer = true
+        versionPill.layer?.cornerRadius = 10
+        versionPill.layer?.cornerCurve = .continuous
+        versionPill.layer?.borderWidth = 0.5
+
+        versionLabel.font = NSFont.monospacedSystemFont(ofSize: 11.5, weight: .medium)
+        versionLabel.alignment = .center
+        versionLabel.translatesAutoresizingMaskIntoConstraints = false
+        versionPill.addSubview(versionLabel)
+
+        divider.translatesAutoresizingMaskIntoConstraints = false
+        divider.wantsLayer = true
+
+        let updateButton = AboutTab.makeCheckUpdateButton()
+        let websiteLink = SubtleWebsiteLink(displayText: AboutTab.websiteDisplay, urlString: AboutTab.websiteURL)
+
+        addSubview(iconContainer)
+        addSubview(nameLabel)
+        addSubview(versionPill)
+        addSubview(divider)
+        addSubview(updateButton)
+        addSubview(websiteLink)
+
+        NSLayoutConstraint.activate([
+            appIcon.topAnchor.constraint(equalTo: iconContainer.topAnchor),
+            appIcon.bottomAnchor.constraint(equalTo: iconContainer.bottomAnchor),
+            appIcon.leadingAnchor.constraint(equalTo: iconContainer.leadingAnchor),
+            appIcon.trailingAnchor.constraint(equalTo: iconContainer.trailingAnchor),
+
+            iconContainer.topAnchor.constraint(equalTo: topAnchor, constant: 34),
+            iconContainer.centerXAnchor.constraint(equalTo: centerXAnchor),
+
+            nameLabel.topAnchor.constraint(equalTo: iconContainer.bottomAnchor, constant: 12),
+            nameLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
+
+            versionLabel.topAnchor.constraint(equalTo: versionPill.topAnchor, constant: 2.5),
+            versionLabel.bottomAnchor.constraint(equalTo: versionPill.bottomAnchor, constant: -2.5),
+            versionLabel.leadingAnchor.constraint(equalTo: versionPill.leadingAnchor, constant: 9),
+            versionLabel.trailingAnchor.constraint(equalTo: versionPill.trailingAnchor, constant: -9),
+
+            versionPill.topAnchor.constraint(equalTo: nameLabel.bottomAnchor, constant: 6),
+            versionPill.centerXAnchor.constraint(equalTo: centerXAnchor),
+
+            divider.topAnchor.constraint(equalTo: versionPill.bottomAnchor, constant: 18),
+            divider.centerXAnchor.constraint(equalTo: centerXAnchor),
+            divider.widthAnchor.constraint(equalToConstant: 212),
+            divider.heightAnchor.constraint(equalToConstant: 1),
+
+            updateButton.topAnchor.constraint(equalTo: divider.bottomAnchor, constant: 18),
+            updateButton.centerXAnchor.constraint(equalTo: centerXAnchor),
+            updateButton.widthAnchor.constraint(equalToConstant: 186),
+            updateButton.heightAnchor.constraint(equalToConstant: 32),
+
+            websiteLink.topAnchor.constraint(equalTo: updateButton.bottomAnchor, constant: 12),
+            websiteLink.centerXAnchor.constraint(equalTo: centerXAnchor),
+            websiteLink.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -22),
+        ])
+
+        refreshAppearance()
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func layout() {
+        super.layout()
+        caTransaction {
+            glowLayer.frame = CGRect(x: 0, y: bounds.height - 150, width: bounds.width, height: 150)
+        }
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        refreshAppearance()
+    }
+
+    private func refreshAppearance() {
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            let dark = effectiveAppearance.isDarkMode
+            let topGlow = dark
+                ? WinTabTheme.accentOnDark.withAlphaComponent(0.11)
+                : WinTabTheme.accent.withAlphaComponent(0.08)
+            glowLayer.colors = [topGlow.cgColor, NSColor.clear.cgColor]
+
+            versionPill.layer?.backgroundColor = (dark
+                ? WinTabTheme.accentOnDark.withAlphaComponent(0.13)
+                : WinTabTheme.secondaryAccent.withAlphaComponent(0.07)).cgColor
+            versionPill.layer?.borderColor = (dark
+                ? WinTabTheme.accentOnDark.withAlphaComponent(0.24)
+                : WinTabTheme.secondaryAccent.withAlphaComponent(0.16)).cgColor
+            versionLabel.textColor = dark ? WinTabTheme.accentOnDark : WinTabTheme.secondaryAccent
+
+            divider.layer?.backgroundColor = NSColor.separatorColor.withAlphaComponent(dark ? 0.25 : 0.35).cgColor
+        }
+    }
+}
+
+/// Branded jade-accent action button with smooth hover and press feedback.
+private final class BrandActionButton: NSButton {
+    private let symbolName: String
+    private var isHovered = false
+    private var trackingAreaRef: NSTrackingArea?
+
+    init(title: String, symbolName: String, target: AnyObject?, action: Selector) {
+        self.symbolName = symbolName
+        super.init(frame: .zero)
+        self.title = title
+        self.target = target
+        self.action = action
+        self.isBordered = false
+        self.bezelStyle = .regularSquare
+        self.translatesAutoresizingMaskIntoConstraints = false
+        self.wantsLayer = true
+        self.layer?.cornerRadius = 8
+        self.layer?.cornerCurve = .continuous
+        self.layer?.borderWidth = 0.75
+        self.imagePosition = .imageLeading
+        self.imageHugsTitle = true
+        refreshStyle(animated: false)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let existing = trackingAreaRef { removeTrackingArea(existing) }
+        let area = NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeInActiveApp, .inVisibleRect], owner: self, userInfo: nil)
+        addTrackingArea(area)
+        trackingAreaRef = area
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        isHovered = true
+        refreshStyle(animated: true)
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        isHovered = false
+        refreshStyle(animated: true)
+    }
+
+    override func resetCursorRects() {
+        addCursorRect(bounds, cursor: .pointingHand)
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        refreshStyle(animated: false)
+    }
+
+    private func refreshStyle(animated: Bool) {
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            let dark = effectiveAppearance.isDarkMode
+            let bg: NSColor
+            let border: NSColor
+            let fg: NSColor
+            if dark {
+                bg = WinTabTheme.accentOnDark.withAlphaComponent(isHovered ? 0.26 : 0.18)
+                border = WinTabTheme.accentOnDark.withAlphaComponent(isHovered ? 0.55 : 0.38)
+                fg = WinTabTheme.accentOnDark
+            } else {
+                bg = isHovered ? WinTabTheme.accent.blended(withFraction: 0.12, of: .black) ?? WinTabTheme.accent : WinTabTheme.accent
+                border = WinTabTheme.accent
+                fg = .white
+            }
+
+            let applyColors = {
+                self.layer?.backgroundColor = bg.cgColor
+                self.layer?.borderColor = border.cgColor
+            }
+            if animated {
+                NSAnimationContext.runAnimationGroup { ctx in
+                    ctx.duration = 0.14
+                    applyColors()
+                }
+            } else {
+                applyColors()
+            }
+
+            let attrs: [NSAttributedString.Key: Any] = [
+                .font: NSFont.systemFont(ofSize: 13, weight: .medium),
+                .foregroundColor: fg,
+            ]
+            attributedTitle = NSAttributedString(string: title, attributes: attrs)
+            if let symbol = NSImage(systemSymbolName: symbolName, accessibilityDescription: title) {
+                let config = NSImage.SymbolConfiguration(pointSize: 12, weight: .medium)
+                    .applying(.init(paletteColors: [fg]))
+                image = symbol.withSymbolConfiguration(config) ?? symbol
+            }
+        }
+    }
+}
+
+/// Subtle, refined clickable website link with hover accent highlight.
+private final class SubtleWebsiteLink: NSView {
+    private let urlString: String
+    private let iconView = NSImageView()
+    private let textLabel: NSTextField
+    private var isHovered = false
+    private var trackingAreaRef: NSTrackingArea?
+
+    init(displayText: String, urlString: String) {
+        self.urlString = urlString
+        self.textLabel = NSTextField(labelWithString: displayText)
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+
+        iconView.translatesAutoresizingMaskIntoConstraints = false
+        if let sym = NSImage(systemSymbolName: "globe", accessibilityDescription: nil) {
+            iconView.image = sym.withSymbolConfiguration(.init(pointSize: 11, weight: .regular)) ?? sym
+        }
+
+        textLabel.font = NSFont.systemFont(ofSize: 11.5, weight: .regular)
+        textLabel.isEditable = false
+        textLabel.isSelectable = false
+        textLabel.isBezeled = false
+        textLabel.drawsBackground = false
+        textLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        let stack = NSStackView(views: [iconView, textLabel])
+        stack.orientation = .horizontal
+        stack.alignment = .centerY
+        stack.spacing = 4
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
+
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: topAnchor, constant: 2),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -2),
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
+        ])
+
+        refreshColors()
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let existing = trackingAreaRef { removeTrackingArea(existing) }
+        let area = NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeInActiveApp, .inVisibleRect], owner: self, userInfo: nil)
+        addTrackingArea(area)
+        trackingAreaRef = area
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        isHovered = true
+        refreshColors()
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        isHovered = false
+        refreshColors()
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        let pt = convert(event.locationInWindow, from: nil)
+        guard bounds.contains(pt), let url = URL(string: urlString) else { return }
+        NSWorkspace.shared.open(url)
+    }
+
+    override func resetCursorRects() {
+        addCursorRect(bounds, cursor: .pointingHand)
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        refreshColors()
+    }
+
+    private func refreshColors() {
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            let dark = effectiveAppearance.isDarkMode
+            let color: NSColor = isHovered
+                ? (dark ? WinTabTheme.accentOnDark : WinTabTheme.accent)
+                : .secondaryLabelColor
+            textLabel.textColor = color
+            iconView.contentTintColor = color
+        }
+    }
+}
+
 class AboutWindow: NSPanel {
-    private static let contentPadding = CGFloat(24)
     static var shared: AboutWindow?
-    private var usageTextView: NSTextView!
 
     override var canBecomeKey: Bool { SecondaryWindows.canBecomeKey }
 
     convenience init() {
-        self.init(contentRect: NSRect(x: 0, y: 0, width: 380, height: 450), styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
+        self.init(contentRect: NSRect(x: 0, y: 0, width: 300, height: 302), styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
         setupWindow()
         setupView()
-        setFrameAutosaveNameSafely("AboutWindow2")
+        setFrameAutosaveNameSafely("AboutWindow3")
         Self.shared = self
-    }
-
-    override func makeKeyAndOrderFront(_ sender: Any?) {
-        updateUsageStats()
-        super.makeKeyAndOrderFront(sender)
     }
 
     private func setupWindow() {
         applySecondaryWindowChrome(String(format: NSLocalizedString("About %@", comment: ""), App.name))
+        titlebarAppearsTransparent = true
+        titleVisibility = .hidden
+        isMovableByWindowBackground = true
     }
 
     private func setupView() {
-        let scrollView = NSScrollView()
-        scrollView.translatesAutoresizingMaskIntoConstraints = false
-        scrollView.drawsBackground = false
-        scrollView.hasVerticalScroller = true
-        scrollView.hasHorizontalScroller = false
-        scrollView.scrollerStyle = .overlay
-        let documentView = FlippedView(frame: .zero)
-        documentView.translatesAutoresizingMaskIntoConstraints = false
-        scrollView.documentView = documentView
-        let stack = NSStackView()
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        stack.spacing = 30
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        let aboutView = AboutTab.makeContentView(false, false, true)
-        let columnWidth = frame.width - 2 * Self.contentPadding
-        usageTextView = NSTextView.makeReadOnlyMarkdownView(columnWidth)
-        let acknowledgmentsView = AcknowledgmentsTab.makeContentView(columnWidth: columnWidth, shouldFit: false, verticallyStacked: true)
-        acknowledgmentsView.translatesAutoresizingMaskIntoConstraints = false
-        stack.addArrangedSubview(aboutView)
-        stack.addArrangedSubview(usageTextView)
-        stack.addArrangedSubview(acknowledgmentsView)
-        stack.setCustomSpacing(15, after: usageTextView)
-        documentView.addSubview(stack)
-        contentView = scrollView
-        NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: documentView.topAnchor, constant: Self.contentPadding),
-            stack.leadingAnchor.constraint(equalTo: documentView.leadingAnchor, constant: Self.contentPadding),
-            stack.trailingAnchor.constraint(equalTo: documentView.trailingAnchor, constant: -Self.contentPadding),
-            stack.bottomAnchor.constraint(equalTo: documentView.bottomAnchor, constant: -Self.contentPadding),
-            documentView.widthAnchor.constraint(equalTo: scrollView.contentView.widthAnchor),
-            aboutView.leadingAnchor.constraint(equalTo: stack.leadingAnchor),
-            aboutView.trailingAnchor.constraint(equalTo: stack.trailingAnchor),
-            usageTextView.leadingAnchor.constraint(equalTo: stack.leadingAnchor),
-            usageTextView.trailingAnchor.constraint(equalTo: stack.trailingAnchor),
-            acknowledgmentsView.leadingAnchor.constraint(equalTo: stack.leadingAnchor),
-            acknowledgmentsView.trailingAnchor.constraint(equalTo: stack.trailingAnchor),
-        ])
-    }
-
-    private func updateUsageStats() {
-        let now = Date()
-        let weekCount = UsageStats.count("triggers", since: now.addingTimeInterval(-7 * 24 * 3600))
-        let monthCount = UsageStats.count("triggers", since: now.addingTimeInterval(-30 * 24 * 3600))
-        let yearCount = UsageStats.count("triggers", since: now.addingTimeInterval(-365 * 24 * 3600))
-        let markdown = "## \(NSLocalizedString("Usage", comment: ""))\n\nYou have used WinTab:\n\u{2022} **\(weekCount)** times in the past week\n\u{2022} **\(monthCount)** times in the past month\n\u{2022} **\(yearCount)** times in the past year"
-        usageTextView.textStorage!.setAttributedString(Markdown.toAttributedString(markdown))
-        usageTextView.layoutManager!.ensureLayout(for: usageTextView.textContainer!)
-        let usedRect = usageTextView.layoutManager!.usedRect(for: usageTextView.textContainer!)
-        usageTextView.invalidateIntrinsicContentSize()
-        usageTextView.fit(usedRect.width, usedRect.height)
+        let cardView = AboutTab.makeContentView()
+        contentView = cardView
+        let fitting = cardView.fittingSize
+        setContentSize(NSSize(width: 300, height: max(296, ceil(fitting.height))))
     }
 
     override func close() {
