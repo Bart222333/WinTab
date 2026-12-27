@@ -110,20 +110,23 @@ class Appearance {
         }
         switch size {
             case .small:
-                rowsCount = isHorizontalScreen ? 5 : 8
-                iconSize = 16
+                rowsCount = isHorizontalScreen ? 4 : 6.5
+                iconSize = 18
                 fontHeight = 13
             case .medium:
-                rowsCount = isHorizontalScreen ? 4 : 7
+                rowsCount = isHorizontalScreen ? 3.2 : 5.5
                 iconSize = 26
                 fontHeight = 14
             case .large, .auto:
-                rowsCount = isHorizontalScreen ? 3 : 6
+                rowsCount = isHorizontalScreen ? 2.4 : 4.5
                 iconSize = 28
                 fontHeight = 16
         }
         let tilesPanelRatio = (NSScreen.preferred.frame.width * maxWidthOnScreen) / (NSScreen.preferred.frame.height * maxHeightOnScreen)
         (windowMinWidthInRow, windowMaxWidthInRow) = AppearanceTestable.goodValuesForThumbnailsWidthMinMax(tilesPanelRatio, rowsCount)
+        if isHorizontalScreen {
+            windowMaxWidthInRow = min(0.32, max(0.28, windowMaxWidthInRow * 1.18))
+        }
     }
 
     private static func appIconsSize(_ size: AppearanceSizePreference) {

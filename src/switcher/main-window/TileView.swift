@@ -263,10 +263,17 @@ class TileView: FlippedView {
             }())
         )
         if !thumbnail.isHidden {
-            thumbnail.contentsGravity = element.thumbnail == nil && !iconPlaceholder ? .resizeAspect : .resize
             if let screenshot = element.thumbnail {
-                thumbnail.updateContents(screenshot, thumbnailSize)
+                let uniformSize = TileView.thumbnailLimit()
+                thumbnail.contentsGravity = .resizeAspectFill
+                thumbnail.masksToBounds = true
+                thumbnail.cornerRadius = 8
+                thumbnail.cornerCurve = .continuous
+                thumbnail.updateContents(screenshot, uniformSize)
             } else {
+                thumbnail.contentsGravity = !iconPlaceholder ? .resizeAspect : .resize
+                thumbnail.masksToBounds = false
+                thumbnail.cornerRadius = 0
                 if element.icon == nil { thumbnail.releaseImage() }
                 thumbnail.updateContents(.cgImage(element.icon), thumbnailSize)
             }
