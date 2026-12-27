@@ -50,9 +50,13 @@
 "Dock preview size" = "Dock 预览缩略图大小";
 "Left Half" = "左半屏";
 "Right Half" = "右半屏";
+"Maximize" = "最大化";
 "Next Display" = "下一个显示器";
 "Previous Display" = "上一个显示器";
 "Minimize Window" = "最小化窗口";
+"Window Snapping" = "分屏与热键";
+"Enable window snapping hotkeys" = "启用全局分屏与窗口热键";
+"Use keyboard shortcuts to snap, maximize, move across displays, or minimize the active window." = "使用全局快捷键对当前窗口执行分屏、最大化、跨屏移动或最小化操作。";
 "Show window thumbnails above the Dock icon when the pointer rests on a running app's icon." = "鼠标停留在运行中应用的 Dock 图标上时，在其上方显示窗口缩略图。";
 "and press" = "然后按";
 "Animations" = "动画";
@@ -81,6 +85,7 @@
 "Capture windows in the background" = "在后台捕获窗口";
 "Check for updates periodically" = "定期检查更新";
 "Check for updates…" = "检查更新…";
+"Check for Updates…" = "检查更新…";
 "Check permissions…" = "检查权限…";
 "Choose a style" = "选择样式";
 "Choose which windows to switch between" = "选择要切换的窗口范围";
@@ -388,3 +393,18 @@
 "Arrow keys already assigned to other actions:\n%@" = "方向键已被其他操作占用：\n%@";
 "Vim keys already assigned to other actions:\n%@" = "Vim 键已被其他操作占用：\n%@";
 "macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. WinTab cannot use them.\n\nYour change would assign one of these to: %@." = "macOS 将 ⌘⌥⎋、⌘⇧⎋ 和 ⌘⌥⌃⎋ 保留给强制退出，无法解绑，WinTab 不能使用它们。\n\n你的更改会将其中之一分配给：%@。";
+
+/* Window snapping quarter screen */
+"Top Left" = "左上四分之一屏";
+
+/* Window snapping quarter screen */
+"Top Right" = "右上四分之一屏";
+
+/* Window snapping quarter screen */
+"Bottom Left" = "左下四分之一屏";
+
+/* Window snapping quarter screen */
+"Bottom Right" = "右下四分之一屏";
+
+/* Window snapping quarter screen */
+"Quarter Screen" = "四分之一屏";

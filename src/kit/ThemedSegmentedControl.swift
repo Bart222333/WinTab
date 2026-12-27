@@ -73,13 +73,28 @@ final class ThemedSegmentedControl: NSSegmentedControl {
 }
 
 /// Hand-drawn WinTab-accent switch. `NSSwitch` renders through an internal path that bypasses
-/// `draw(_:)` in windowed contexts — verified offscreen in a real window: the override never
-/// fires there, while the same override fires reliably for `NSButton` — so subclassing
-/// `NSSwitch` always showed the system `controlAccentColor` green. A borderless `.toggle`
-/// `NSButton` with a full custom draw keeps the theme deterministic; clicks, `state` and
-/// target/action all come from `NSButton`. The track and knob are simple capsules/circles.
-/// No slide animation; the state change is instant.
+/// `draw(_:)` in windowed contexts, so subclassing `NSSwitch` always showed the system
+/// `controlAccentColor`. A borderless `.toggle` `NSButton` backed by explicit `CALayer`s keeps the
+/// theme deterministic while animating the knob slide and track color crossfade over 0.15s.
 final class ThemedSwitch: NSButton {
+    private static let animationDuration: CFTimeInterval = 0.15
+
+    private let trackLayer = CALayer()
+    private let knobLayer = CALayer()
+
+    override var state: NSControl.StateValue {
+        didSet {
+            guard state != oldValue else { return }
+            updateLayers(animated: window != nil && bounds.width > 0)
+        }
+    }
+
+    override var isEnabled: Bool {
+        didSet {
+            alphaValue = isEnabled ? 1.0 : 0.45
+        }
+    }
+
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         commonSetup()
@@ -94,18 +109,60 @@ final class ThemedSwitch: NSButton {
         setButtonType(.toggle)
         isBordered = false
         title = ""
+        wantsLayer = true
+        trackLayer.masksToBounds = true
+        knobLayer.backgroundColor = NSColor.white.cgColor
+        knobLayer.shadowColor = NSColor.black.cgColor
+        knobLayer.shadowOpacity = 0.22
+        knobLayer.shadowRadius = 1.5
+        knobLayer.shadowOffset = CGSize(width: 0, height: -0.5)
+        layer?.addSublayer(trackLayer)
+        layer?.addSublayer(knobLayer)
+    }
+
+    override func layout() {
+        super.layout()
+        updateLayers(animated: false)
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        updateLayers(animated: false)
     }
 
     override func draw(_ dirtyRect: NSRect) {
+        // Rendered via `trackLayer` and `knobLayer`.
+    }
+
+    private func updateLayers(animated: Bool) {
         let track = bounds.insetBy(dx: 1, dy: 1)
-        let path = NSBezierPath(roundedRect: track, xRadius: track.height / 2, yRadius: track.height / 2)
+        guard track.width > 0, track.height > 0 else { return }
         let on = state == .on
-        (on ? WinTabTheme.accent : NSColor.quaternaryLabelColor.withAlphaComponent(0.35)).setFill()
-        path.fill()
-        let knobSide = track.height - 4
+        let knobSide = max(0, track.height - 4)
         let knobX = on ? track.maxX - knobSide - 2 : track.minX + 2
-        let knob = NSBezierPath(ovalIn: CGRect(x: knobX, y: track.minY + 2, width: knobSide, height: knobSide))
-        NSColor.white.setFill()
-        knob.fill()
+        let knobFrame = CGRect(x: knobX, y: track.minY + 2, width: knobSide, height: knobSide)
+        var resolvedTrackColor: CGColor = WinTabTheme.accent.cgColor
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            resolvedTrackColor = (on ? WinTabTheme.accent : NSColor.quaternaryLabelColor.withAlphaComponent(0.35)).cgColor
+        }
+        let scale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2
+        if animated {
+            CATransaction.begin()
+            CATransaction.setAnimationDuration(Self.animationDuration)
+            CATransaction.setAnimationTimingFunction(CAMediaTimingFunction(name: .easeInEaseOut))
+            trackLayer.backgroundColor = resolvedTrackColor
+            knobLayer.frame = knobFrame
+            CATransaction.commit()
+        } else {
+            caTransaction {
+                trackLayer.contentsScale = scale
+                trackLayer.frame = track
+                trackLayer.cornerRadius = track.height / 2
+                trackLayer.backgroundColor = resolvedTrackColor
+                knobLayer.contentsScale = scale
+                knobLayer.frame = knobFrame
+                knobLayer.cornerRadius = knobSide / 2
+            }
+        }
     }
 }

@@ -84,6 +84,7 @@ class PreferencesEvents {
         case "startAtLogin": LoginItem.applyCurrentPreference()
         case "updatePolicy": applyUpdatePolicyPreference()
         case "dockPreviewEnabled", "dockPreviewDelay", "dockPreviewSize": DockHoverPreview.preferenceChanged()
+        case let k where k.hasPrefix("windowSnap"): WindowSnapper.reloadHotKeys()
         case let k where preferencesRequiringUiReset.contains(k): App.resetPreferencesDependentComponents()
         case let k where isOverrideKey(k) || isPerShortcutGroupingKey(k): App.resetPreferencesDependentComponents()
         default: break

@@ -51,11 +51,6 @@ class Switch: NSButton {
 
     override var acceptsFirstResponder: Bool { false }
 
-    override func draw(_ dirtyRect: NSRect) {
-        super.draw(dirtyRect)
-        switchButton.draw(dirtyRect)
-    }
-
     @objc private func switchToggled(_ sender: NSButton) {
         state = sender.state
     }

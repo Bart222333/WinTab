@@ -19,11 +19,16 @@ class Menubar {
         })
 
     @discardableResult
-    private static func addMenuItem(_ title: String, _ action: Selector, _ keyEquivalent: String, _ target: AnyObject) -> NSMenuItem {
+    private static func addMenuItem(_ title: String, _ action: Selector, _ keyEquivalent: String, _ target: AnyObject, symbolName: String? = nil, fallbackSymbolName: String? = nil) -> NSMenuItem {
         let item = menu.addItem(withTitle: title, action: action, keyEquivalent: keyEquivalent)
         item.target = target
-        if #available(macOS 27.0, *) {
-            item.preferredImageVisibility = .hidden
+        let symbol = symbolName.flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: title) }
+            ?? fallbackSymbolName.flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: title) }
+        if let symbol {
+            let config = NSImage.SymbolConfiguration(pointSize: 13, weight: .regular)
+            let configured = symbol.withSymbolConfiguration(config) ?? symbol
+            configured.isTemplate = true
+            item.image = configured
         }
         return item
     }
@@ -38,38 +43,46 @@ class Menubar {
         permissionCalloutMenuItem.view = callout
         let calloutSeparator = NSMenuItem.separator()
         permissionCalloutMenuItems = [permissionCalloutMenuItem, calloutSeparator]
-        addMenuItem(NSLocalizedString("Show", comment: "Menubar option"), #selector(App.showUiFromShortcut0), "", App.self)
+        addMenuItem(NSLocalizedString("Show", comment: "Menubar option"), #selector(App.showUiFromShortcut0), "", App.self, symbolName: "macwindow.on.rectangle")
         menu.addItem(NSMenuItem.separator())
-        let leftItem = addMenuItem(NSLocalizedString("Left Half", comment: "Menubar option"), #selector(snapLeftHalf), "\u{F702}", self)
+        let leftItem = addMenuItem(NSLocalizedString("Left Half", comment: "Menubar option"), #selector(snapLeftHalf), "\u{F702}", self, symbolName: "rectangle.lefthalf.filled")
         leftItem.keyEquivalentModifierMask = [.control, .option]
-        let rightItem = addMenuItem(NSLocalizedString("Right Half", comment: "Menubar option"), #selector(snapRightHalf), "\u{F703}", self)
+        let rightItem = addMenuItem(NSLocalizedString("Right Half", comment: "Menubar option"), #selector(snapRightHalf), "\u{F703}", self, symbolName: "rectangle.righthalf.filled")
         rightItem.keyEquivalentModifierMask = [.control, .option]
-        let nextDisplayItem = addMenuItem(NSLocalizedString("Next Display", comment: "Menubar option"), #selector(moveToNextDisplay), "\u{F703}", self)
+        let maximizeItem = addMenuItem(NSLocalizedString("Maximize", comment: "Menubar option"), #selector(maximizeFocusedWindow), "\r", self, symbolName: "rectangle.inset.filled")
+        maximizeItem.keyEquivalentModifierMask = [.control, .option]
+        let topLeftItem = addMenuItem(NSLocalizedString("Top Left", comment: "Menubar option"), #selector(snapTopLeftQuarter), "u", self, symbolName: "inset.filled.topleft.rectangle", fallbackSymbolName: "rectangle.split.2x2")
+        topLeftItem.keyEquivalentModifierMask = [.control, .option]
+        let topRightItem = addMenuItem(NSLocalizedString("Top Right", comment: "Menubar option"), #selector(snapTopRightQuarter), "i", self, symbolName: "inset.filled.topright.rectangle", fallbackSymbolName: "rectangle.split.2x2")
+        topRightItem.keyEquivalentModifierMask = [.control, .option]
+        let bottomLeftItem = addMenuItem(NSLocalizedString("Bottom Left", comment: "Menubar option"), #selector(snapBottomLeftQuarter), "j", self, symbolName: "inset.filled.bottomleft.rectangle", fallbackSymbolName: "rectangle.split.2x2")
+        bottomLeftItem.keyEquivalentModifierMask = [.control, .option]
+        let bottomRightItem = addMenuItem(NSLocalizedString("Bottom Right", comment: "Menubar option"), #selector(snapBottomRightQuarter), "k", self, symbolName: "inset.filled.bottomright.rectangle", fallbackSymbolName: "rectangle.split.2x2")
+        bottomRightItem.keyEquivalentModifierMask = [.control, .option]
+        let nextDisplayItem = addMenuItem(NSLocalizedString("Next Display", comment: "Menubar option"), #selector(moveToNextDisplay), "\u{F703}", self, symbolName: "arrow.right.square")
         nextDisplayItem.keyEquivalentModifierMask = [.control, .option, .command]
-        let prevDisplayItem = addMenuItem(NSLocalizedString("Previous Display", comment: "Menubar option"), #selector(moveToPreviousDisplay), "\u{F702}", self)
+        let prevDisplayItem = addMenuItem(NSLocalizedString("Previous Display", comment: "Menubar option"), #selector(moveToPreviousDisplay), "\u{F702}", self, symbolName: "arrow.left.square")
         prevDisplayItem.keyEquivalentModifierMask = [.control, .option, .command]
-        let minimizeItem = addMenuItem(NSLocalizedString("Minimize Window", comment: "Menubar option"), #selector(minimizeFocusedWindow), "q", self)
+        let minimizeItem = addMenuItem(NSLocalizedString("Minimize Window", comment: "Menubar option"), #selector(minimizeFocusedWindow), "q", self, symbolName: "minus.square")
         minimizeItem.keyEquivalentModifierMask = [.option]
         menu.addItem(NSMenuItem.separator())
-        addMenuItem(NSLocalizedString("Settings…", comment: "Menubar option"), #selector(App.showSettingsWindow), ",", App.self)
-        addMenuItem(NSLocalizedString("Check permissions…", comment: "Menubar option"), #selector(App.checkPermissions), "", App.self)
+        addMenuItem(NSLocalizedString("Settings…", comment: "Menubar option"), #selector(App.showSettingsWindow), ",", App.self, symbolName: "gearshape")
+        addMenuItem(NSLocalizedString("Check permissions…", comment: "Menubar option"), #selector(App.checkPermissions), "", App.self, symbolName: "checkmark.shield")
         menu.addItem(NSMenuItem.separator())
-        addMenuItem(String(format: NSLocalizedString("About %@", comment: "Menubar option. %@ is WinTab"), App.name), #selector(presentApplicationInfo), "", self)
-        addMenuItem(NSLocalizedString("Check for Updates…", comment: "Menubar option"), #selector(WinTabUpdateChecker.checkInteractive), "", WinTabUpdateChecker.self)
+        addMenuItem(String(format: NSLocalizedString("About %@", comment: "Menubar option. %@ is WinTab"), App.name), #selector(presentApplicationInfo), "", self, symbolName: "info.circle")
         upgradeToProMenuItem = addMenuItem(NSLocalizedString("Get Pro", comment: "Menubar option"), App.upgradeToProAction, "", App.self)
         upgradeToProMenuItem.view = UpgradeMenuItemView()
         myAccountMenuItem = addMenuItem(NSLocalizedString("My Account", comment: ""), App.openAccountAction, "", App.self)
         supportProjectMenuItem = addMenuItem(NSLocalizedString("Support this project", comment: "Menubar option"), App.supportProjectAction, "", App.self)
         refreshLicenseMenuItems()
         menu.addItem(NSMenuItem.separator())
-        addMenuItem(String(format: NSLocalizedString("Quit %@", comment: "%@ is WinTab"), App.name), #selector(quit(_:)), "q", self)
+        addMenuItem(String(format: NSLocalizedString("Quit %@", comment: "%@ is WinTab"), App.name), #selector(quit(_:)), "q", self, symbolName: "power")
         isInitialized = true
         // Apply icon prefs eagerly here, while the status item is still being added to the
         // menubar. Doing it later (from PreferencesEvents.initialize) sets `button.image` after
         // the WindowServer has already laid the menubar out at its imageless default size, then
         // invalidates NSStatusBarContentView mid-FBS-scene-update — `_NSDetectedLayoutRecursion`.
         applyMenubarIconPreferences()
-        WinTabUpdateChecker.checkInBackgroundIfNeeded()
         #if DEBUG
         installQAMenuMiddleClickMonitor()
         #endif
@@ -90,6 +103,26 @@ class Menubar {
 
     @objc private static func snapRightHalf() {
         WindowSnapper.snapRightHalf()
+    }
+
+    @objc private static func maximizeFocusedWindow() {
+        WindowSnapper.maximizeFocusedWindow()
+    }
+
+    @objc private static func snapTopLeftQuarter() {
+        WindowSnapper.snapTopLeftQuarter()
+    }
+
+    @objc private static func snapTopRightQuarter() {
+        WindowSnapper.snapTopRightQuarter()
+    }
+
+    @objc private static func snapBottomLeftQuarter() {
+        WindowSnapper.snapBottomLeftQuarter()
+    }
+
+    @objc private static func snapBottomRightQuarter() {
+        WindowSnapper.snapBottomRightQuarter()
     }
 
     @objc private static func moveToNextDisplay() {

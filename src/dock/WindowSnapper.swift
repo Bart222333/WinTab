@@ -4,6 +4,11 @@ import Cocoa
 /// Lightweight Rectangle-style window snapping and cross-display moves built into WinTab:
 /// - Left Half:        ⌃⌥←
 /// - Right Half:       ⌃⌥→
+/// - Maximize:         ⌃⌥↩
+/// - Top Left:         ⌃⌥U
+/// - Top Right:        ⌃⌥I
+/// - Bottom Left:      ⌃⌥J
+/// - Bottom Right:     ⌃⌥K
 /// - Next Display:     ⌃⌥⌘→
 /// - Previous Display: ⌃⌥⌘←
 /// - Minimize Window:  ⌥Q
@@ -15,6 +20,11 @@ enum WindowSnapper {
     enum Action: UInt32, CaseIterable {
         case leftHalf = 1
         case rightHalf = 2
+        case maximize = 6
+        case topLeftQuarter = 7
+        case topRightQuarter = 8
+        case bottomLeftQuarter = 9
+        case bottomRightQuarter = 10
         case nextDisplay = 3
         case previousDisplay = 4
         case minimize = 5
@@ -23,16 +33,44 @@ enum WindowSnapper {
             switch self {
             case .leftHalf, .previousDisplay: return UInt32(kVK_LeftArrow)
             case .rightHalf, .nextDisplay: return UInt32(kVK_RightArrow)
+            case .maximize: return UInt32(kVK_Return)
+            case .topLeftQuarter: return UInt32(kVK_ANSI_U)
+            case .topRightQuarter: return UInt32(kVK_ANSI_I)
+            case .bottomLeftQuarter: return UInt32(kVK_ANSI_J)
+            case .bottomRightQuarter: return UInt32(kVK_ANSI_K)
             case .minimize: return UInt32(kVK_ANSI_Q)
             }
         }
 
         var modifiers: UInt32 {
             switch self {
-            case .leftHalf, .rightHalf: return UInt32(controlKey | optionKey)
-            case .nextDisplay, .previousDisplay: return UInt32(controlKey | optionKey | cmdKey)
-            case .minimize: return UInt32(optionKey)
+            case .leftHalf, .rightHalf, .maximize,
+                 .topLeftQuarter, .topRightQuarter, .bottomLeftQuarter, .bottomRightQuarter:
+                return UInt32(controlKey | optionKey)
+            case .nextDisplay, .previousDisplay:
+                return UInt32(controlKey | optionKey | cmdKey)
+            case .minimize:
+                return UInt32(optionKey)
             }
+        }
+
+        var preferenceKey: String {
+            switch self {
+            case .leftHalf: return "windowSnapLeftHalf"
+            case .rightHalf: return "windowSnapRightHalf"
+            case .maximize: return "windowSnapMaximize"
+            case .topLeftQuarter: return "windowSnapTopLeftQuarter"
+            case .topRightQuarter: return "windowSnapTopRightQuarter"
+            case .bottomLeftQuarter: return "windowSnapBottomLeftQuarter"
+            case .bottomRightQuarter: return "windowSnapBottomRightQuarter"
+            case .nextDisplay: return "windowSnapNextDisplay"
+            case .previousDisplay: return "windowSnapPreviousDisplay"
+            case .minimize: return "windowSnapMinimize"
+            }
+        }
+
+        var isEnabled: Bool {
+            Preferences.windowSnapEnabled && CachedUserDefaults.bool(preferenceKey)
         }
     }
 
@@ -45,8 +83,34 @@ enum WindowSnapper {
         guard !isArmed else { return }
         isArmed = true
         installHandler()
-        registerHotKeys()
-        Logger.info { "WindowSnapper global hotkeys armed (⌃⌥←/→, ⌃⌥⌘←/→)" }
+        reloadHotKeys()
+    }
+
+    /// Re-registers Carbon hotkeys to match the current master and per-action switches in real time.
+    static func reloadHotKeys() {
+        guard isArmed else { return }
+        for ref in hotKeyRefs {
+            UnregisterEventHotKey(ref)
+        }
+        hotKeyRefs.removeAll()
+        guard Preferences.windowSnapEnabled else {
+            Logger.info { "WindowSnapper global hotkeys disabled" }
+            return
+        }
+        let target = GetEventDispatcherTarget()
+        var armedCount = 0
+        for action in Action.allCases where action.isEnabled {
+            var ref: EventHotKeyRef?
+            let hotKeyID = EventHotKeyID(signature: signature, id: action.rawValue)
+            let status = RegisterEventHotKey(action.keyCode, action.modifiers, hotKeyID, target, 0, &ref)
+            if status == noErr, let ref {
+                hotKeyRefs.append(ref)
+                armedCount += 1
+            } else {
+                Logger.warning { "WindowSnapper: RegisterEventHotKey failed for \(action) status=\(status)" }
+            }
+        }
+        Logger.info { "WindowSnapper global hotkeys armed (\(armedCount)/\(Action.allCases.count))" }
     }
 
     static func perform(_ action: Action) {
@@ -72,6 +136,28 @@ enum WindowSnapper {
             let v = currentScreen.visibleFrame
             let w = floor(v.width / 2)
             targetCocoaRect = CGRect(x: v.maxX - w, y: v.minY, width: w, height: v.height)
+        case .maximize:
+            targetCocoaRect = currentScreen.visibleFrame
+        case .topLeftQuarter:
+            let v = currentScreen.visibleFrame
+            let w = floor(v.width / 2)
+            let h = floor(v.height / 2)
+            targetCocoaRect = CGRect(x: v.minX, y: v.maxY - h, width: w, height: h)
+        case .topRightQuarter:
+            let v = currentScreen.visibleFrame
+            let w = floor(v.width / 2)
+            let h = floor(v.height / 2)
+            targetCocoaRect = CGRect(x: v.maxX - w, y: v.maxY - h, width: w, height: h)
+        case .bottomLeftQuarter:
+            let v = currentScreen.visibleFrame
+            let w = floor(v.width / 2)
+            let h = floor(v.height / 2)
+            targetCocoaRect = CGRect(x: v.minX, y: v.minY, width: w, height: h)
+        case .bottomRightQuarter:
+            let v = currentScreen.visibleFrame
+            let w = floor(v.width / 2)
+            let h = floor(v.height / 2)
+            targetCocoaRect = CGRect(x: v.maxX - w, y: v.minY, width: w, height: h)
         case .nextDisplay:
             guard screens.count > 1,
                   let idx = screens.firstIndex(of: currentScreen) else { return }
@@ -99,6 +185,11 @@ enum WindowSnapper {
 
     static func snapLeftHalf() { perform(.leftHalf) }
     static func snapRightHalf() { perform(.rightHalf) }
+    static func maximizeFocusedWindow() { perform(.maximize) }
+    static func snapTopLeftQuarter() { perform(.topLeftQuarter) }
+    static func snapTopRightQuarter() { perform(.topRightQuarter) }
+    static func snapBottomLeftQuarter() { perform(.bottomLeftQuarter) }
+    static func snapBottomRightQuarter() { perform(.bottomRightQuarter) }
     static func moveToNextDisplay() { perform(.nextDisplay) }
     static func moveToPreviousDisplay() { perform(.previousDisplay) }
 
@@ -125,25 +216,12 @@ enum WindowSnapper {
                 return CallNextEventHandler(nextHandler, event)
             }
             DispatchQueue.main.async {
+                guard action.isEnabled else { return }
                 WindowSnapper.perform(action)
             }
             return noErr
         }
         InstallEventHandler(GetEventDispatcherTarget(), callback, 1, &eventSpec, nil, &eventHandler)
-    }
-
-    private static func registerHotKeys() {
-        let target = GetEventDispatcherTarget()
-        for action in Action.allCases {
-            var ref: EventHotKeyRef?
-            let hotKeyID = EventHotKeyID(signature: signature, id: action.rawValue)
-            let status = RegisterEventHotKey(action.keyCode, action.modifiers, hotKeyID, target, 0, &ref)
-            if status == noErr, let ref {
-                hotKeyRefs.append(ref)
-            } else {
-                Logger.warning { "WindowSnapper: RegisterEventHotKey failed for \(action) status=\(status)" }
-            }
-        }
     }
 
     // MARK: - AX Window Geometry

@@ -3,7 +3,17 @@ import Cocoa
 private struct SettingsSectionDefinition {
     let id: String
     let title: String
-    let symbol: Symbols
+    let symbol: Symbols?
+    let systemSymbolName: String?
+
+    init(id: String, title: String, symbol: Symbols? = nil, systemSymbolName: String? = nil, builder: @escaping () -> NSView, registerDynamicSearchContent: (() -> Void)? = nil) {
+        self.id = id
+        self.title = title
+        self.symbol = symbol
+        self.systemSymbolName = systemSymbolName
+        self.builder = builder
+        self.registerDynamicSearchContent = registerDynamicSearchContent
+    }
     /// Deferred view builder so `addSection` can wrap construction in
     /// `SettingsSearchIndex.indexed { ... }` and harvest inline-registered search strings +
     /// highlight targets as the section's factories build their widgets. The closure is invoked
@@ -73,13 +83,15 @@ private final class SettingsSection {
 
 private final class SettingsSidebarCellView: NSTableCellView {
     static let identifier = NSUserInterfaceItemIdentifier(rawValue: "SettingsSidebarCell")
+    private static let pillCornerRadius: CGFloat = 8
     private let iconView = NSImageView()
     private let titleLabel = NSTextField(labelWithString: "")
-    /// The selection fill: the table's own `.sourceList` highlight is drawn by AppKit on top of
-    /// the cell in a fixed blue, so it is disabled (`selectionHighlightStyle = .none`) and this
-    /// inset pill — deep green with white text, matching the themed segmented pills — is the only
-    /// selection visual.
+    /// 8pt continuous-corner glossy jade capsule for the selected sidebar item.
     private let selectionPill = NSView()
+    private let selectionSheen = CAGradientLayer()
+    /// Subtle hover pill shown behind unselected items.
+    private let hoverPill = NSView()
+    private var hoverTrackingArea: NSTrackingArea?
 
     override var backgroundStyle: NSView.BackgroundStyle {
         didSet { refreshStyle() }
@@ -89,6 +101,7 @@ private final class SettingsSidebarCellView: NSTableCellView {
     /// `backgroundStyle`: with `selectionHighlightStyle = .none` the table never reports
     /// `.emphasized`, so the pill would stay hidden forever.
     private var isSelectedRow = false
+    private var isHoveredRow = false
     var rowIndex: Int = 0
 
     func setSelected(_ selected: Bool) {
@@ -115,18 +128,34 @@ private final class SettingsSidebarCellView: NSTableCellView {
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         addSubview(iconView)
         addSubview(titleLabel)
-        // Standard `NSTableCellView` layout for an `NSTableView.style = .sourceList` sidebar:
-        // a small leading inset, an icon, a fixed gap, then the title label. The table's own
-        // highlight is disabled (fixed blue drawn on top of the cell); `selectionPill` below is
-        // the selection visual instead.
         wantsLayer = true
         focusRingType = .none
+
+        hoverPill.wantsLayer = true
+        hoverPill.layer?.cornerRadius = Self.pillCornerRadius
+        hoverPill.layer?.cornerCurve = .continuous
+        hoverPill.translatesAutoresizingMaskIntoConstraints = false
+        hoverPill.alphaValue = 0
+        addSubview(hoverPill, positioned: .below, relativeTo: iconView)
+
         selectionPill.wantsLayer = true
-        selectionPill.layer?.cornerRadius = 6
+        selectionPill.layer?.cornerRadius = Self.pillCornerRadius
+        selectionPill.layer?.cornerCurve = .continuous
+        selectionPill.layer?.masksToBounds = true
         selectionPill.layer?.backgroundColor = WinTabTheme.accent.cgColor
+        selectionPill.layer?.borderWidth = 0.5
+        selectionPill.layer?.borderColor = NSColor.white.withAlphaComponent(0.18).cgColor
+        selectionSheen.colors = [
+            NSColor.white.withAlphaComponent(0.18).cgColor,
+            NSColor.white.withAlphaComponent(0.0).cgColor,
+        ]
+        selectionSheen.startPoint = CGPoint(x: 0.5, y: 1.0)
+        selectionSheen.endPoint = CGPoint(x: 0.5, y: 0.0)
+        selectionPill.layer?.addSublayer(selectionSheen)
         selectionPill.translatesAutoresizingMaskIntoConstraints = false
         selectionPill.isHidden = true
         addSubview(selectionPill, positioned: .below, relativeTo: iconView)
+
         NSLayoutConstraint.activate([
             iconView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: SettingsWindow.sidebarItemContentInset),
             iconView.centerYAnchor.constraint(equalTo: centerYAnchor),
@@ -135,12 +164,48 @@ private final class SettingsSidebarCellView: NSTableCellView {
             titleLabel.leadingAnchor.constraint(equalTo: iconView.trailingAnchor, constant: 6),
             titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -SettingsWindow.sidebarItemContentInset),
             titleLabel.centerYAnchor.constraint(equalTo: centerYAnchor),
+            hoverPill.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+            hoverPill.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+            hoverPill.topAnchor.constraint(equalTo: topAnchor, constant: 1),
+            hoverPill.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -1),
             selectionPill.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
             selectionPill.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
             selectionPill.topAnchor.constraint(equalTo: topAnchor, constant: 1),
             selectionPill.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -1),
         ])
         refreshStyle()
+    }
+
+    override func layout() {
+        super.layout()
+        caTransaction {
+            selectionSheen.frame = selectionPill.bounds
+        }
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let existing = hoverTrackingArea {
+            removeTrackingArea(existing)
+        }
+        let area = NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeInActiveApp, .inVisibleRect], owner: self, userInfo: nil)
+        addTrackingArea(area)
+        hoverTrackingArea = area
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        isHoveredRow = true
+        refreshHoverVisual(animated: true)
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        isHoveredRow = false
+        refreshHoverVisual(animated: true)
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        refreshHoverVisual(animated: false)
     }
 
     func configure(_ section: SettingsSection) {
@@ -152,11 +217,30 @@ private final class SettingsSidebarCellView: NSTableCellView {
 
     private func refreshStyle() {
         let selected = isSelectedRow
-        titleLabel.font = NSFont.systemFont(ofSize: 13.5, weight: .medium)
-        // White on the deep-green selection fill — same pairing as the themed segmented pills.
+        titleLabel.font = NSFont.systemFont(ofSize: 13.5, weight: selected ? .semibold : .medium)
         titleLabel.textColor = selected ? .white : .labelColor
         iconView.contentTintColor = selected ? .white : .secondaryLabelColor
         selectionPill.isHidden = !selected
+        refreshHoverVisual(animated: false)
+    }
+
+    private func refreshHoverVisual(animated: Bool) {
+        var hoverCG: CGColor = NSColor.clear.cgColor
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            hoverCG = effectiveAppearance.isDarkMode
+                ? WinTabTheme.accentOnDark.withAlphaComponent(0.15).cgColor
+                : WinTabTheme.selectionFill.withAlphaComponent(0.55).cgColor
+        }
+        hoverPill.layer?.backgroundColor = hoverCG
+        let targetAlpha: CGFloat = (!isSelectedRow && isHoveredRow) ? 1 : 0
+        if animated {
+            NSAnimationContext.runAnimationGroup { ctx in
+                ctx.duration = 0.12
+                hoverPill.animator().alphaValue = targetAlpha
+            }
+        } else {
+            hoverPill.alphaValue = targetAlpha
+        }
     }
 }
 
@@ -616,13 +700,21 @@ class SettingsWindow: NSWindow {
         [
             SettingsSectionDefinition(id: "appearance", title: NSLocalizedString("Appearance", comment: ""), symbol: .paintpalette, builder: AppearanceTab.initTab, registerDynamicSearchContent: nil),
             SettingsSectionDefinition(id: "controls", title: NSLocalizedString("Controls", comment: ""), symbol: .command, builder: ControlsTab.initTab, registerDynamicSearchContent: ControlsTab.registerSidebarRowsSearchContent),
+            SettingsSectionDefinition(id: "windowSnap", title: NSLocalizedString("Window Snapping", comment: "Settings sidebar section"), systemSymbolName: "rectangle.split.2x1", builder: WindowSnapTab.initTab, registerDynamicSearchContent: nil),
             SettingsSectionDefinition(id: "general", title: NSLocalizedString("General", comment: ""), symbol: .gearshape, builder: GeneralTab.initTab, registerDynamicSearchContent: nil),
             SettingsSectionDefinition(id: "exceptions", title: NSLocalizedString("Exceptions", comment: ""), symbol: .handRaised, builder: ExceptionsTab.initTab, registerDynamicSearchContent: ExceptionsTab.registerSidebarRowsSearchContent),
         ]
     }
 
     private func sidebarImage(_ definition: SettingsSectionDefinition) -> NSImage {
-        return NSImage.fromSymbol(definition.symbol, pointSize: 18)
+        if let name = definition.systemSymbolName,
+           let image = NSImage(systemSymbolName: name, accessibilityDescription: definition.title) {
+            let config = NSImage.SymbolConfiguration(pointSize: 15.5, weight: .medium)
+            let configured = image.withSymbolConfiguration(config) ?? image
+            configured.isTemplate = true
+            return configured
+        }
+        return NSImage.fromSymbol(definition.symbol!, pointSize: 18)
     }
 
     private func addSection(_ definition: SettingsSectionDefinition) {
@@ -1311,6 +1403,7 @@ extension SettingsWindow: NSWindowDelegate {
             guard let self, SettingsWindow.shared === self else { return }
             AppearanceTab.cleanup()
             ControlsTab.cleanup()
+            WindowSnapTab.cleanup()
             GeneralTab.cleanup()
             ExceptionsTab.cleanup()
             UpgradeTab.cleanup()
@@ -1396,6 +1489,7 @@ extension SettingsWindow {
         window.qaCloseWithoutHidingApp()
         AppearanceTab.cleanup()
         ControlsTab.cleanup()
+        WindowSnapTab.cleanup()
         GeneralTab.cleanup()
         ExceptionsTab.cleanup()
         UpgradeTab.cleanup()

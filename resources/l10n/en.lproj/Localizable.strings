@@ -50,9 +50,13 @@
 "Dock preview size" = "Dock preview size";
 "Left Half" = "Left Half";
 "Right Half" = "Right Half";
+"Maximize" = "Maximize";
 "Next Display" = "Next Display";
 "Previous Display" = "Previous Display";
 "Minimize Window" = "Minimize Window";
+"Window Snapping" = "Window Snapping";
+"Enable window snapping hotkeys" = "Enable window snapping hotkeys";
+"Use keyboard shortcuts to snap, maximize, move across displays, or minimize the active window." = "Use keyboard shortcuts to snap, maximize, move across displays, or minimize the active window.";
 "Show window thumbnails above the Dock icon when the pointer rests on a running app's icon." = "Show window thumbnails above the Dock icon when the pointer rests on a running app's icon.";
 "and press" = "and press";
 "Animations" = "Animations";
@@ -81,6 +85,7 @@
 "Capture windows in the background" = "Capture windows in the background";
 "Check for updates periodically" = "Check for updates periodically";
 "Check for updates…" = "Check for updates…";
+"Check for Updates…" = "Check for Updates…";
 "Check permissions…" = "Check permissions…";
 "Choose a style" = "Choose a style";
 "Choose which windows to switch between" = "Choose which windows to switch between";
@@ -388,3 +393,18 @@
 "Arrow keys already assigned to other actions:\n%@" = "Arrow keys already assigned to other actions:\n%@";
 "Vim keys already assigned to other actions:\n%@" = "Vim keys already assigned to other actions:\n%@";
 "macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. WinTab cannot use them.\n\nYour change would assign one of these to: %@." = "macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. WinTab cannot use them.\n\nYour change would assign one of these to: %@.";
+
+/* Window snapping quarter screen */
+"Top Left" = "Top Left";
+
+/* Window snapping quarter screen */
+"Top Right" = "Top Right";
+
+/* Window snapping quarter screen */
+"Bottom Left" = "Bottom Left";
+
+/* Window snapping quarter screen */
+"Bottom Right" = "Bottom Right";
+
+/* Window snapping quarter screen */
+"Quarter Screen" = "Quarter Screen";

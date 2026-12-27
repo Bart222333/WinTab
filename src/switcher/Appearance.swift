@@ -26,15 +26,15 @@ class Appearance {
     static var fontColor = NSColor.red
     static var imagesShadowColor = NSColor.red // for icon, thumbnail and windowless images
     static var material = LegacyMaterial.ultraDark
-    static var highlightBorderWidth = CGFloat(3)
+    static var highlightBorderWidth = CGFloat(1.75)
 
     // theme: constants
     static var enablePanelShadow = true
-    static var highlightFocusedBackgroundColor: NSColor { get { WinTabTheme.accentOnDark.withAlphaComponent(0.2) } }
-    static var highlightHoveredBackgroundColor: NSColor { get { WinTabTheme.accentOnDark.withAlphaComponent(0.1) } }
+    static var highlightFocusedBackgroundColor: NSColor { get { WinTabTheme.accentOnDark.withAlphaComponent(0.18) } }
+    static var highlightHoveredBackgroundColor: NSColor { get { WinTabTheme.accentOnDark.withAlphaComponent(0.09) } }
     static var highlightFocusedBorderColor: NSColor { get { WinTabTheme.accentOnDark } }
-    static var highlightHoveredBorderColor: NSColor { get { WinTabTheme.accentOnDark.withAlphaComponent(0.7) } }
-    static var searchMatchHighlightColor: NSColor { get { NSColor.systemYellow.withAlphaComponent(0.5) } }
+    static var highlightHoveredBorderColor: NSColor { get { WinTabTheme.accentOnDark.withAlphaComponent(0.65) } }
+    static var searchMatchHighlightColor: NSColor { get { NSColor(srgbRed: 0.96, green: 0.78, blue: 0.30, alpha: 0.32) } }
     static var searchMatchForegroundColor: NSColor { get { NSColor(calibratedWhite: 0.12, alpha: 1) } }
 
     private static var currentStyle: AppearanceStylePreference { Preferences.effectiveAppearanceStyle(SwitcherSession.activeShortcutIndex) }
@@ -76,7 +76,7 @@ class Appearance {
     }
 
     private static func updateTheme() {
-        highlightBorderWidth = currentStyle == .titles ? 2 : 3
+        highlightBorderWidth = 1.75
         if currentTheme == .dark {
             darkTheme()
         } else {

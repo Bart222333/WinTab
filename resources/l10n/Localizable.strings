@@ -163,6 +163,12 @@
 /* No comment provided by engineer. */
 "Automatic activation failed" = "Automatic activation failed";
 
+/* Menubar option */
+"Bottom Left" = "Bottom Left";
+
+/* Menubar option */
+"Bottom Right" = "Bottom Right";
+
 /* Illustration: window.breakfast */
 "Breakfast" = "Breakfast";
 
@@ -186,6 +192,9 @@
 
 /* No comment provided by engineer. */
 "Check for updates…" = "Check for updates…";
+
+/* No comment provided by engineer. */
+"Check for Updates…" = "Check for Updates…";
 
 /* Menubar option */
 "Check permissions…" = "Check permissions…";
@@ -216,8 +225,6 @@
 
 /* No comment provided by engineer. */
 "Continue" = "Continue";
-
-/* Permissions window */
 
 /* No comment provided by engineer. */
 "Controls" = "Controls";
@@ -265,8 +272,6 @@
 "Deactivation was rejected by the server." = "Deactivation was rejected by the server.";
 
 /* No comment provided by engineer. */
-
-/* No comment provided by engineer. */
 "Debug Logs" = "Debug Logs";
 
 /* Name of the Accessibility permission since macOS 27: the first half of \"Device Control and Data Access\", as System Settings shows it */
@@ -283,13 +288,12 @@
 
 /* No comment provided by engineer. */
 "Dock hover preview" = "Dock hover preview";
+
+/* No comment provided by engineer. */
 "Dock preview delay" = "Dock preview delay";
+
+/* No comment provided by engineer. */
 "Dock preview size" = "Dock preview size";
-"Left Half" = "Left Half";
-"Right Half" = "Right Half";
-"Next Display" = "Next Display";
-"Previous Display" = "Previous Display";
-"Minimize Window" = "Minimize Window";
 
 /* No comment provided by engineer. */
 "Don't hide" = "Don't hide";
@@ -317,6 +321,9 @@
 
 /* No comment provided by engineer. */
 "e.g. Debug" = "e.g. Debug";
+
+/* Window snapping settings */
+"Enable window snapping hotkeys" = "Enable window snapping hotkeys";
 
 /* No comment provided by engineer. */
 "End" = "End";
@@ -484,6 +491,9 @@
 /* No comment provided by engineer. */
 "Later" = "Later";
 
+/* Menubar option */
+"Left Half" = "Left Half";
+
 /* No comment provided by engineer. */
 "License doesn't cover this version" = "License doesn't cover this version";
 
@@ -508,6 +518,9 @@
 /* No comment provided by engineer. */
 "Manage activations, view receipts, etc" = "Manage activations, view receipts, etc";
 
+/* Menubar option */
+"Maximize" = "Maximize";
+
 /* No comment provided by engineer. */
 "Maybe later" = "Maybe later";
 
@@ -519,6 +532,9 @@
 
 /* No comment provided by engineer. */
 "Middle" = "Middle";
+
+/* Menubar option */
+"Minimize Window" = "Minimize Window";
 
 /* No comment provided by engineer. */
 "Minimize/Deminimize window" = "Minimize/Deminimize window";
@@ -546,6 +562,9 @@
 
 /* Permissions window: a step the user hasn't reached yet */
 "Next" = "Next";
+
+/* Menubar option */
+"Next Display" = "Next Display";
 
 /* No comment provided by engineer. */
 "No response from server." = "No response from server.";
@@ -622,6 +641,9 @@
 /* No comment provided by engineer. */
 "Preview selected window" = "Preview selected window";
 
+/* Menubar option */
+"Previous Display" = "Previous Display";
+
 /* No comment provided by engineer. */
 "Pro" = "Pro";
 
@@ -642,6 +664,9 @@
 
 /* No comment provided by engineer. */
 "Pro Lifetime license activated for %@" = "Pro Lifetime license activated for %@";
+
+/* Window snapping settings */
+"Quarter Screen" = "Quarter Screen";
 
 /* %@ is WinTab */
 "Quit %@" = "Quit %@";
@@ -687,6 +712,9 @@
 
 /* No comment provided by engineer. */
 "Restart Now" = "Restart Now";
+
+/* Menubar option */
+"Right Half" = "Right Half";
 
 /* Illustration: window.recipes */
 "Safari — Food" = "Safari — Food";
@@ -809,8 +837,6 @@
 "Show only %@ windows (active app)" = "Show only %@ windows (active app)";
 
 /* No comment provided by engineer. */
-
-/* No comment provided by engineer. */
 "Show separate window for each tab" = "Show separate window for each tab";
 
 /* No comment provided by engineer. */
@@ -921,6 +947,12 @@
 /* Illustration: page.route */
 "Tokyo · Hakone · Kyoto" = "Tokyo · Hakone · Kyoto";
 
+/* Menubar option */
+"Top Left" = "Top Left";
+
+/* Menubar option */
+"Top Right" = "Top Right";
+
 /* No comment provided by engineer. */
 "Trackpad haptic feedback" = "Trackpad haptic feedback";
 
@@ -983,6 +1015,9 @@
 
 /* No comment provided by engineer. */
 "Use App Icons" = "Use App Icons";
+
+/* Window snapping settings */
+"Use keyboard shortcuts to snap, maximize, move across displays, or minimize the active window." = "Use keyboard shortcuts to snap, maximize, move across displays, or minimize the active window.";
 
 /* No comment provided by engineer. */
 "Use Titles" = "Use Titles";
@@ -1047,6 +1082,9 @@
 /* Menubar callout subject: the preview-selected-window feature */
 "Window previews" = "Window previews";
 
+/* Settings sidebar section */
+"Window Snapping" = "Window Snapping";
+
 /* No comment provided by engineer. */
 "Window Title" = "Window Title";
 
@@ -1058,8 +1096,6 @@
 
 /* No comment provided by engineer. */
 "Windows under the cursor" = "Windows under the cursor";
-
-/* Permissions window */
 
 /* No comment provided by engineer. */
 "WinTab couldn’t access the keyboard or mouse. You can try again or quit WinTab." = "WinTab couldn’t access the keyboard or mouse. You can try again or quit WinTab.";

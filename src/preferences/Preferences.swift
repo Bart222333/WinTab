@@ -46,6 +46,17 @@ class Preferences {
             "dockPreviewEnabled": "true",
             "dockPreviewDelay": DockPreviewDelayPreference.standard.indexAsString,
             "dockPreviewSize": DockPreviewSizePreference.medium.indexAsString,
+            "windowSnapEnabled": "true",
+            "windowSnapLeftHalf": "true",
+            "windowSnapRightHalf": "true",
+            "windowSnapMaximize": "true",
+            "windowSnapTopLeftQuarter": "true",
+            "windowSnapTopRightQuarter": "true",
+            "windowSnapBottomLeftQuarter": "true",
+            "windowSnapBottomRightQuarter": "true",
+            "windowSnapNextDisplay": "true",
+            "windowSnapPreviousDisplay": "true",
+            "windowSnapMinimize": "true",
             "qaMenuOnLaunch": "false",
             "screenRecordingPermissionSkipped": "false",
             "trackpadHapticFeedbackEnabled": "true",
@@ -124,6 +135,17 @@ class Preferences {
     static var dockPreviewEnabled: Bool { CachedUserDefaults.bool("dockPreviewEnabled") }
     static var dockPreviewDelay: DockPreviewDelayPreference { CachedUserDefaults.macroPref("dockPreviewDelay", DockPreviewDelayPreference.allCases) }
     static var dockPreviewSize: DockPreviewSizePreference { CachedUserDefaults.macroPref("dockPreviewSize", DockPreviewSizePreference.allCases) }
+    static var windowSnapEnabled: Bool { CachedUserDefaults.bool("windowSnapEnabled") }
+    static var windowSnapLeftHalf: Bool { CachedUserDefaults.bool("windowSnapLeftHalf") }
+    static var windowSnapRightHalf: Bool { CachedUserDefaults.bool("windowSnapRightHalf") }
+    static var windowSnapMaximize: Bool { CachedUserDefaults.bool("windowSnapMaximize") }
+    static var windowSnapTopLeftQuarter: Bool { CachedUserDefaults.bool("windowSnapTopLeftQuarter") }
+    static var windowSnapTopRightQuarter: Bool { CachedUserDefaults.bool("windowSnapTopRightQuarter") }
+    static var windowSnapBottomLeftQuarter: Bool { CachedUserDefaults.bool("windowSnapBottomLeftQuarter") }
+    static var windowSnapBottomRightQuarter: Bool { CachedUserDefaults.bool("windowSnapBottomRightQuarter") }
+    static var windowSnapNextDisplay: Bool { CachedUserDefaults.bool("windowSnapNextDisplay") }
+    static var windowSnapPreviousDisplay: Bool { CachedUserDefaults.bool("windowSnapPreviousDisplay") }
+    static var windowSnapMinimize: Bool { CachedUserDefaults.bool("windowSnapMinimize") }
     static var qaMenuOnLaunch: Bool { CachedUserDefaults.bool("qaMenuOnLaunch") }
     static var screenRecordingPermissionSkipped: Bool { CachedUserDefaults.bool("screenRecordingPermissionSkipped") }
     static var settingsWindowShownOnFirstLaunch: Bool { CachedUserDefaults.bool("settingsWindowShownOnFirstLaunch") }
