@@ -455,8 +455,14 @@ final class WinTabUpdateChecker: NSObject {
     }
 
     private static func compareSemver(_ a: String, _ b: String) -> Int {
-        let pa = a.split(separator: ".").map { Int($0) ?? 0 }
-        let pb = b.split(separator: ".").map { Int($0) ?? 0 }
+        func normalize(_ v: String) -> [Int] {
+            var s = v.trimmingCharacters(in: .whitespacesAndNewlines)
+            if s.hasPrefix("v") || s.hasPrefix("V") { s.removeFirst() }
+            if let dash = s.firstIndex(of: "-") { s = String(s[..<dash]) }
+            return s.split(separator: ".").map { Int($0) ?? 0 }
+        }
+        let pa = normalize(a)
+        let pb = normalize(b)
         for i in 0..<max(pa.count, pb.count) {
             let va = i < pa.count ? pa[i] : 0
             let vb = i < pb.count ? pb[i] : 0

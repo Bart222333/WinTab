@@ -78,6 +78,8 @@ enum WindowSnapper {
     private static var eventHandler: EventHandlerRef?
     private static var hotKeyRefs: [EventHotKeyRef] = []
     private static var isArmed = false
+    /// Remembers each window's pre-maximize frame so repeating Maximize toggles back cleanly.
+    private static var preMaximizeFrames: [CGWindowID: CGRect] = [:]
 
     static func observe() {
         guard !isArmed else { return }
@@ -125,45 +127,65 @@ enum WindowSnapper {
         let screens = sortedScreens()
         guard !screens.isEmpty else { return }
         guard let currentScreen = screenContaining(currentFrame, in: screens) else { return }
+        let windowID = try? axWindow.cgWindowId()
 
         let targetCocoaRect: CGRect
         switch action {
         case .leftHalf:
+            if let windowID { preMaximizeFrames.removeValue(forKey: windowID) }
             let v = currentScreen.visibleFrame
             let w = floor(v.width / 2)
             targetCocoaRect = CGRect(x: v.minX, y: v.minY, width: w, height: v.height)
         case .rightHalf:
+            if let windowID { preMaximizeFrames.removeValue(forKey: windowID) }
             let v = currentScreen.visibleFrame
             let w = floor(v.width / 2)
             targetCocoaRect = CGRect(x: v.maxX - w, y: v.minY, width: w, height: v.height)
         case .maximize:
-            targetCocoaRect = currentScreen.visibleFrame
+            let v = currentScreen.visibleFrame
+            if let windowID,
+               isApproximatelyEqual(currentFrame, v, tolerance: 24),
+               let saved = preMaximizeFrames.removeValue(forKey: windowID) {
+                targetCocoaRect = clampedFrame(saved, to: v)
+            } else {
+                if let windowID, !isApproximatelyEqual(currentFrame, v, tolerance: 24) {
+                    if preMaximizeFrames.count >= 64 { preMaximizeFrames.removeAll() }
+                    preMaximizeFrames[windowID] = currentFrame
+                }
+                targetCocoaRect = v
+            }
         case .topLeftQuarter:
+            if let windowID { preMaximizeFrames.removeValue(forKey: windowID) }
             let v = currentScreen.visibleFrame
             let w = floor(v.width / 2)
             let h = floor(v.height / 2)
             targetCocoaRect = CGRect(x: v.minX, y: v.maxY - h, width: w, height: h)
         case .topRightQuarter:
+            if let windowID { preMaximizeFrames.removeValue(forKey: windowID) }
             let v = currentScreen.visibleFrame
             let w = floor(v.width / 2)
             let h = floor(v.height / 2)
             targetCocoaRect = CGRect(x: v.maxX - w, y: v.maxY - h, width: w, height: h)
         case .bottomLeftQuarter:
+            if let windowID { preMaximizeFrames.removeValue(forKey: windowID) }
             let v = currentScreen.visibleFrame
             let w = floor(v.width / 2)
             let h = floor(v.height / 2)
             targetCocoaRect = CGRect(x: v.minX, y: v.minY, width: w, height: h)
         case .bottomRightQuarter:
+            if let windowID { preMaximizeFrames.removeValue(forKey: windowID) }
             let v = currentScreen.visibleFrame
             let w = floor(v.width / 2)
             let h = floor(v.height / 2)
             targetCocoaRect = CGRect(x: v.maxX - w, y: v.minY, width: w, height: h)
         case .nextDisplay:
+            if let windowID { preMaximizeFrames.removeValue(forKey: windowID) }
             guard screens.count > 1,
                   let idx = screens.firstIndex(of: currentScreen) else { return }
             let targetScreen = screens[(idx + 1) % screens.count]
             targetCocoaRect = mappedFrame(currentFrame, from: currentScreen, to: targetScreen)
         case .previousDisplay:
+            if let windowID { preMaximizeFrames.removeValue(forKey: windowID) }
             guard screens.count > 1,
                   let idx = screens.firstIndex(of: currentScreen) else { return }
             let targetScreen = screens[(idx - 1 + screens.count) % screens.count]
@@ -235,6 +257,12 @@ enum WindowSnapper {
         let status = AXUIElementCopyAttributeValue(axApp, kAXFocusedWindowAttribute as CFString, &winRef)
         guard status == .success, let axWin = winRef else { return nil }
         let element = axWin as! AXUIElement
+        // Skip native macOS fullscreen windows; AX frame mutations on them are ignored or glitchy.
+        var fsRef: CFTypeRef?
+        if AXUIElementCopyAttributeValue(element, kAXFullscreenAttribute as CFString, &fsRef) == .success,
+           let isFullscreen = fsRef as? NSNumber, isFullscreen.boolValue {
+            return nil
+        }
 
         var posRef: CFTypeRef?
         var sizeRef: CFTypeRef?
@@ -310,6 +338,21 @@ enum WindowSnapper {
         // Clamp cleanly inside target visibleFrame.
         x = min(max(x, tv.minX), tv.maxX - width)
         y = min(max(y, tv.minY), tv.maxY - height)
+        return CGRect(x: x.rounded(), y: y.rounded(), width: width.rounded(), height: height.rounded())
+    }
+
+    private static func isApproximatelyEqual(_ a: CGRect, _ b: CGRect, tolerance: CGFloat) -> Bool {
+        abs(a.minX - b.minX) <= tolerance
+            && abs(a.minY - b.minY) <= tolerance
+            && abs(a.width - b.width) <= tolerance
+            && abs(a.height - b.height) <= tolerance
+    }
+
+    private static func clampedFrame(_ frame: CGRect, to visible: CGRect) -> CGRect {
+        let width = min(frame.width, visible.width)
+        let height = min(frame.height, visible.height)
+        let x = min(max(frame.minX, visible.minX), visible.maxX - width)
+        let y = min(max(frame.minY, visible.minY), visible.maxY - height)
         return CGRect(x: x.rounded(), y: y.rounded(), width: width.rounded(), height: height.rounded())
     }
 }

@@ -68,6 +68,7 @@ class Menubar {
         menu.addItem(NSMenuItem.separator())
         addMenuItem(NSLocalizedString("Settings…", comment: "Menubar option"), #selector(App.showSettingsWindow), ",", App.self, symbolName: "gearshape")
         addMenuItem(NSLocalizedString("Check permissions…", comment: "Menubar option"), #selector(App.checkPermissions), "", App.self, symbolName: "checkmark.shield")
+        addMenuItem(NSLocalizedString("Check for updates…", comment: "Menubar option"), #selector(WinTabUpdateChecker.checkInteractive), "", WinTabUpdateChecker.self, symbolName: "arrow.triangle.2.circlepath")
         menu.addItem(NSMenuItem.separator())
         addMenuItem(String(format: NSLocalizedString("About %@", comment: "Menubar option. %@ is WinTab"), App.name), #selector(presentApplicationInfo), "", self, symbolName: "info.circle")
         upgradeToProMenuItem = addMenuItem(NSLocalizedString("Get Pro", comment: "Menubar option"), App.upgradeToProAction, "", App.self)

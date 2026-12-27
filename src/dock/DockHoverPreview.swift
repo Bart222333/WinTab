@@ -21,7 +21,22 @@ enum DockHoverPreview {
     private static var monitors: [Any] = []
     private static var workspaceObservers: [NSObjectProtocol] = []
     private static var pendingShow: DispatchWorkItem?
+    private static let showTokenLock = NSLock()
     private static var showToken: UInt64 = 0
+
+    private static func currentShowToken() -> UInt64 {
+        showTokenLock.lock()
+        defer { showTokenLock.unlock() }
+        return showToken
+    }
+
+    @discardableResult
+    private static func bumpShowToken() -> UInt64 {
+        showTokenLock.lock()
+        defer { showTokenLock.unlock() }
+        showToken &+= 1
+        return showToken
+    }
 
     static func observe() {
         guard kernel == nil else { return }
@@ -101,7 +116,7 @@ enum DockHoverPreview {
         case .scheduleShow(let id):
             // Moving from one icon to another drops the previous preview at once; Windows hides the old
             // preview the same way before the new icon's delay runs.
-            showToken += 1
+            bumpShowToken()
             cancelPendingShow()
             if DockPreviewPanel.shared?.isVisible == true {
                 DockPreviewPanel.shared?.hide()
@@ -191,11 +206,10 @@ enum DockHoverPreview {
 
     private static func showPreview(for id: DockItemId) {
         guard let icon = DockGeometry.icon(matching: id), let pid = icon.pid else { return }
-        showToken += 1
-        let token = showToken
-        DockWindowCaptures.capture(appPid: pid) { captured in
+        let token = bumpShowToken()
+        DockWindowCaptures.capture(appPid: pid, isCancelled: { currentShowToken() != token }) { captured in
             DispatchQueue.main.async {
-                guard token == showToken, Preferences.dockPreviewEnabled else { return }
+                guard token == currentShowToken(), Preferences.dockPreviewEnabled else { return }
                 present(captured, iconId: id)
             }
         }
@@ -311,7 +325,7 @@ enum DockHoverPreview {
     }
 
     private static func invalidatePending() {
-        showToken += 1
+        bumpShowToken()
         cancelPendingShow()
     }
 

@@ -38,7 +38,7 @@ enum DockWindowCaptures {
         let isOnScreen: Bool
     }
 
-    static func capture(appPid: pid_t, completion: @escaping ([DockCapturedWindow]) -> Void) {
+    static func capture(appPid: pid_t, isCancelled: @escaping () -> Bool = { false }, completion: @escaping ([DockCapturedWindow]) -> Void) {
         guard ScreenRecordingPermission.status == .granted else {
             completion([])
             return
@@ -65,7 +65,7 @@ enum DockWindowCaptures {
             var shareableByID: [CGWindowID: Any]?
 
             for (index, entry) in windows.enumerated() {
-                guard !ActiveWindowCaptures.isTerminating else { break }
+                guard !ActiveWindowCaptures.isTerminating, !isCancelled() else { break }
                 var image: CGImage?
                 var resolvedTitle = entry.title
 
@@ -73,9 +73,11 @@ enum DockWindowCaptures {
                     image = captureImage(wid: entry.wid, bounds: entry.bounds)
                 }
                 if image == nil, #available(macOS 13.0, *) {
+                    guard !ActiveWindowCaptures.isTerminating, !isCancelled() else { break }
                     if shareableByID == nil {
                         shareableByID = fetchShareableWindows(pid: appPid)
                     }
+                    guard !ActiveWindowCaptures.isTerminating, !isCancelled() else { break }
                     if let scWindow = shareableByID?[entry.wid] as? SCWindow {
                         if resolvedTitle == nil, let t = scWindow.title, !t.isEmpty {
                             resolvedTitle = t
@@ -89,6 +91,11 @@ enum DockWindowCaptures {
                                                        isFrontmost: index == 0,
                                                        pid: appPid, windowID: entry.wid))
                 }
+            }
+            if isCancelled() {
+                finish()
+                completion([])
+                return
             }
             // Drop untitled solid-color helper windows (e.g. 64Gram/Qt's hidden 500x500 grey box)
             // when the app also has at least one real titled or non-solid window.
