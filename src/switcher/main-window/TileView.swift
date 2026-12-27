@@ -587,7 +587,7 @@ class TileView: FlippedView {
         let insets = Appearance.edgeInsetsSize * 2
         let fixedWidth: CGFloat?
         switch Preferences.effectiveAppearanceStyle(SwitcherSession.activeShortcutIndex) {
-        case .thumbnails: fixedWidth = nil
+        case .thumbnails: fixedWidth = maxThumbnailWidth() - insets
         case .titles: fixedWidth = maxThumbnailWidth() - insets
         case .appIcons: fixedWidth = Appearance.iconSize
         }

@@ -34,13 +34,25 @@ class TileUnderLayer: CALayer {
         )
         highlightLayer.frame = rect
         highlightLayer.cornerRadius = Appearance.cellCornerRadius
+        highlightLayer.cornerCurve = .continuous
+        let borderColor = (isFocused
+            ? Appearance.highlightFocusedBorderColor
+            : Appearance.highlightHoveredBorderColor).cgColor
         highlightLayer.backgroundColor = (isFocused
             ? Appearance.highlightFocusedBackgroundColor
             : Appearance.highlightHoveredBackgroundColor).cgColor
-        highlightLayer.borderColor = (isFocused
-            ? Appearance.highlightFocusedBorderColor
-            : Appearance.highlightHoveredBorderColor).cgColor
-        highlightLayer.borderWidth = Appearance.highlightBorderWidth
+        highlightLayer.borderColor = borderColor
+        highlightLayer.borderWidth = isFocused
+            ? Appearance.highlightBorderWidth
+            : Appearance.highlightHoveredBorderWidth
+        if isFocused {
+            highlightLayer.shadowColor = borderColor
+            highlightLayer.shadowOffset = .zero
+            highlightLayer.shadowRadius = 10
+            highlightLayer.shadowOpacity = Appearance.highlightFocusedShadowOpacity
+        } else {
+            highlightLayer.shadowOpacity = 0
+        }
         highlightLayer.isHidden = false
     }
 }

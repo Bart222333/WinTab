@@ -26,14 +26,21 @@ class Appearance {
     static var fontColor = NSColor.red
     static var imagesShadowColor = NSColor.red // for icon, thumbnail and windowless images
     static var material = LegacyMaterial.ultraDark
-    static var highlightBorderWidth = CGFloat(1.75)
+    static var highlightBorderWidth = CGFloat(3.0)
+    static let highlightHoveredBorderWidth = CGFloat(1.5)
 
     // theme: constants
     static var enablePanelShadow = true
-    static var highlightFocusedBackgroundColor: NSColor { get { WinTabTheme.accentOnDark.withAlphaComponent(0.18) } }
-    static var highlightHoveredBackgroundColor: NSColor { get { WinTabTheme.accentOnDark.withAlphaComponent(0.09) } }
-    static var highlightFocusedBorderColor: NSColor { get { WinTabTheme.accentOnDark } }
-    static var highlightHoveredBorderColor: NSColor { get { WinTabTheme.accentOnDark.withAlphaComponent(0.65) } }
+    private static var focusedAccentColor: NSColor {
+        currentTheme == .dark
+            ? NSColor(srgbRed: 0x38 / 255.0, green: 0xA8 / 255.0, blue: 0xFF / 255.0, alpha: 1) // #38A8FF electric sky blue on dark glass
+            : NSColor(srgbRed: 0x00 / 255.0, green: 0x7A / 255.0, blue: 0xFF / 255.0, alpha: 1) // #007AFF vivid macOS blue on light glass
+    }
+    static var highlightFocusedBackgroundColor: NSColor { focusedAccentColor.withAlphaComponent(currentTheme == .dark ? 0.26 : 0.20) }
+    static var highlightHoveredBackgroundColor: NSColor { focusedAccentColor.withAlphaComponent(0.08) }
+    static var highlightFocusedBorderColor: NSColor { focusedAccentColor }
+    static var highlightHoveredBorderColor: NSColor { focusedAccentColor.withAlphaComponent(0.55) }
+    static var highlightFocusedShadowOpacity: Float { currentTheme == .dark ? 0.65 : 0.42 }
     static var searchMatchHighlightColor: NSColor { get { NSColor(srgbRed: 0.96, green: 0.78, blue: 0.30, alpha: 0.32) } }
     static var searchMatchForegroundColor: NSColor { get { NSColor(calibratedWhite: 0.12, alpha: 1) } }
 
@@ -76,7 +83,7 @@ class Appearance {
     }
 
     private static func updateTheme() {
-        highlightBorderWidth = 1.75
+        highlightBorderWidth = currentStyle == .titles ? 2.25 : 3.0
         if currentTheme == .dark {
             darkTheme()
         } else {
