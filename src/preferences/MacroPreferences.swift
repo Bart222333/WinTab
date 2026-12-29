@@ -383,6 +383,42 @@ enum DockPreviewSizePreference: CaseIterable, MacroPreference {
     }
 }
 
+enum ClipboardShortcutPreference: CaseIterable, MacroPreference {
+    case shiftCommandV
+    case optionCommandV
+    case controlOptionV
+    case controlShiftV
+
+    var localizedString: LocalizedString {
+        switch self {
+            case .shiftCommandV: return "⇧⌘V"
+            case .optionCommandV: return "⌥⌘V"
+            case .controlOptionV: return "⌃⌥V"
+            case .controlShiftV: return "⌃⇧V"
+        }
+    }
+}
+
+enum ClipboardMaxItemsPreference: CaseIterable, MacroPreference {
+    case items30
+    case items50
+    case items100
+    case items200
+
+    var count: Int {
+        switch self {
+            case .items30: return 30
+            case .items50: return 50
+            case .items100: return 100
+            case .items200: return 200
+        }
+    }
+
+    var localizedString: LocalizedString {
+        String(format: NSLocalizedString("%d items", comment: "Clipboard count pill"), count)
+    }
+}
+
 enum UpdatePolicyPreference: CaseIterable, MacroPreference {
     case manual
     case autoCheck

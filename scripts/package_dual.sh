@@ -26,7 +26,7 @@ done
 # 若显式要求 --build，或产物不存在，或源码/资源比产物更新，则执行 xcodebuild
 if [ "$DO_BUILD" = "1" ] || [ ! -d "$SRC_APP" ] || [ -n "$(find "$ROOT_DIR/src" "$ROOT_DIR/resources" "$ROOT_DIR/Info.plist" -newer "$SRC_APP/Contents/MacOS/WinTab" -print -quit 2>/dev/null || true)" ]; then
   echo "==> 编译 Release (Universal)..."
-  xcodebuild -project WinTab.xcodeproj -scheme Release -configuration Release -derivedDataPath DerivedData
+  xcodebuild -project WinTab.xcodeproj -scheme Release -configuration Release -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO
 fi
 
 [ -d "$SRC_APP" ] || { echo "错误：未找到 $SRC_APP" >&2; exit 1; }

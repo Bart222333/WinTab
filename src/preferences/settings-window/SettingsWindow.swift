@@ -694,6 +694,7 @@ class SettingsWindow: NSWindow {
             SettingsSectionDefinition(id: "appearance", title: NSLocalizedString("Appearance", comment: ""), symbol: .paintpalette, builder: AppearanceTab.initTab, registerDynamicSearchContent: nil),
             SettingsSectionDefinition(id: "controls", title: NSLocalizedString("Controls", comment: ""), symbol: .command, builder: ControlsTab.initTab, registerDynamicSearchContent: ControlsTab.registerSidebarRowsSearchContent),
             SettingsSectionDefinition(id: "windowSnap", title: NSLocalizedString("Window Snapping", comment: "Settings sidebar section"), systemSymbolName: "rectangle.split.2x1", builder: WindowSnapTab.initTab, registerDynamicSearchContent: nil),
+            SettingsSectionDefinition(id: "clipboard", title: NSLocalizedString("Clipboard", comment: "Settings sidebar section"), systemSymbolName: "doc.on.clipboard", builder: ClipboardTab.initTab, registerDynamicSearchContent: nil),
             SettingsSectionDefinition(id: "general", title: NSLocalizedString("General", comment: ""), symbol: .gearshape, builder: GeneralTab.initTab, registerDynamicSearchContent: nil),
             SettingsSectionDefinition(id: "exceptions", title: NSLocalizedString("Exceptions", comment: ""), symbol: .handRaised, builder: ExceptionsTab.initTab, registerDynamicSearchContent: ExceptionsTab.registerSidebarRowsSearchContent),
         ]
@@ -720,7 +721,7 @@ class SettingsWindow: NSWindow {
         let sectionTitleBox: (title: LightLabel, view: NSView)
         let (built, builder) = SettingsSearchIndex.indexed { () -> (title: LightLabel, view: NSView) in
             let sectionTitle = TableGroupView.makeText(definition.title, bold: true)
-            sectionTitle.font = NSFont.systemFont(ofSize: 15, weight: .medium)
+            sectionTitle.font = NSFont.systemFont(ofSize: 18, weight: .semibold)
             sectionTitle.lineBreakMode = .byWordWrapping
             sectionTitle.maximumNumberOfLines = 0
             // `makeText` hardcodes `.left`, which parks this full-width title under the LTR traffic
@@ -809,12 +810,10 @@ class SettingsWindow: NSWindow {
     }
 
     private func updateVisibleSectionsSpacing() {
-        visibleSections.enumerated().forEach { index, section in
-            let isFirst = index == 0
-            let isLast = index == visibleSections.count - 1
-            section.titleTopConstraint.constant = isFirst ? Self.topSectionTitlePadding : 0
-            section.interSectionSpacingConstraint.constant = isLast ? 0 : Self.sectionInterSectionSpacing
-            section.bottomSpacingConstraint.constant = isLast ? 0 : Self.sectionBottomSpacing
+        sections.forEach { section in
+            section.titleTopConstraint.constant = Self.topSectionTitlePadding
+            section.interSectionSpacingConstraint.constant = 0
+            section.bottomSpacingConstraint.constant = 0
         }
     }
 
@@ -1190,16 +1189,8 @@ class SettingsWindow: NSWindow {
 
     // periphery:ignore:parameters notification - NotificationCenter selector signature
     @objc private func contentViewBoundsDidChange(_ notification: Notification) {
-        guard !isShowingUpgradeView else { return }
-        let currentY = rightScrollView.contentView.bounds.minY
-        if isProgrammaticScrollInProgress {
-            lastContentScrollY = currentY
-            return
-        }
-        updateSectionSelectionTriggerRatio(currentY)
-        guard let section = sectionAtCurrentScrollPosition(sectionSelectionTriggerRatio) else { return }
-        guard selectedSectionId != section.id else { return }
-        selectSection(section, scroll: false)
+        // Each sidebar item renders as an independent page; scrolling within a page never switches sections.
+        lastContentScrollY = rightScrollView.contentView.bounds.minY
     }
 
     private func updateSectionSelectionTriggerRatio(_ currentY: CGFloat) {
@@ -1294,23 +1285,22 @@ class SettingsWindow: NSWindow {
     private func selectSection(_ section: SettingsSection, scroll: Bool, selectInSidebar: Bool = true) {
         hideUpgradeView()
         selectedSectionId = section.id
+        sections.forEach { $0.container.isHidden = ($0.id != section.id) }
+        updateVisibleSectionsSpacing()
         if selectInSidebar, let row = visibleSections.firstIndex(where: { $0.id == section.id }), sidebarTableView.selectedRow != row {
             sidebarTableView.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
         }
         guard scroll else { return }
-        scrollToSection(section)
+        scrollToTop()
     }
 
-    private func scrollToSection(_ section: SettingsSection) {
-        guard isVisible else { return }
+    private func scrollToTop() {
         sectionsDocumentView.layoutSubtreeIfNeeded()
-        let anchorFrame = section.anchor.convert(section.anchor.bounds, to: sectionsDocumentView)
-        let targetY = max(anchorFrame.minY - Self.sectionScrollTopPadding, 0)
         isProgrammaticScrollInProgress = true
         defer { isProgrammaticScrollInProgress = false }
-        rightScrollView.contentView.scroll(to: NSPoint(x: 0, y: targetY))
+        rightScrollView.contentView.scroll(to: .zero)
         rightScrollView.reflectScrolledClipView(rightScrollView.contentView)
-        lastContentScrollY = targetY
+        lastContentScrollY = 0
     }
 
     private func applySearch(_ query: String) {
@@ -1323,7 +1313,6 @@ class SettingsWindow: NSWindow {
         let visibleSectionIds = Set(visibleSections.map(\.id))
         sections.forEach {
             let isVisible = visibleSectionIds.contains($0.id)
-            $0.container.isHidden = !isVisible
             if isVisible && hasQuery {
                 $0.highlightMatches(query)
             } else {
@@ -1335,6 +1324,7 @@ class SettingsWindow: NSWindow {
         sidebarTableView.reloadData()
         guard !visibleSections.isEmpty else {
             selectedSectionId = nil
+            sections.forEach { $0.container.isHidden = true }
             sidebarTableView.deselectAll(nil)
             return
         }
@@ -1397,6 +1387,7 @@ extension SettingsWindow: NSWindowDelegate {
             AppearanceTab.cleanup()
             ControlsTab.cleanup()
             WindowSnapTab.cleanup()
+            ClipboardTab.cleanup()
             GeneralTab.cleanup()
             ExceptionsTab.cleanup()
             UpgradeTab.cleanup()
@@ -1483,6 +1474,7 @@ extension SettingsWindow {
         AppearanceTab.cleanup()
         ControlsTab.cleanup()
         WindowSnapTab.cleanup()
+        ClipboardTab.cleanup()
         GeneralTab.cleanup()
         ExceptionsTab.cleanup()
         UpgradeTab.cleanup()

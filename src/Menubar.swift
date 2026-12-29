@@ -44,6 +44,7 @@ class Menubar {
         let calloutSeparator = NSMenuItem.separator()
         permissionCalloutMenuItems = [permissionCalloutMenuItem, calloutSeparator]
         addMenuItem(NSLocalizedString("Show", comment: "Menubar option"), #selector(App.showUiFromShortcut0), "", App.self, symbolName: "macwindow.on.rectangle")
+        addMenuItem(NSLocalizedString("Clipboard History…", comment: "Menubar option"), #selector(toggleClipboardHistory), "", self, symbolName: "doc.on.clipboard")
         menu.addItem(NSMenuItem.separator())
         let leftItem = addMenuItem(NSLocalizedString("Left Half", comment: "Menubar option"), #selector(snapLeftHalf), "\u{F702}", self, symbolName: "rectangle.lefthalf.filled")
         leftItem.keyEquivalentModifierMask = [.control, .option]
@@ -96,6 +97,10 @@ class Menubar {
 
     @objc private static func quit(_ sender: NSMenuItem) {
         App.shared.terminate(sender)
+    }
+
+    @objc private static func toggleClipboardHistory() {
+        ClipboardManager.togglePanel()
     }
 
     @objc private static func snapLeftHalf() {
@@ -224,7 +229,7 @@ class Menubar {
     @objc static func statusItemOnClick() {
         // NSApp.currentEvent == nil if the icon is "clicked" through VoiceOver
         if let type = NSApp.currentEvent?.type, type != .leftMouseDown {
-            App.showUiFromShortcut0()
+            ClipboardManager.togglePanel()
         } else {
             popUpMenu()
         }

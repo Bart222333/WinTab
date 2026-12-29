@@ -55,6 +55,7 @@ class PreferencesEvents {
         TrackpadEvents.toggle(Preferences.nextWindowGesture != .disabled)
         DockHoverPreview.observe()
         WindowSnapper.observe()
+        ClipboardManager.observe()
         #if DEBUG
         guard !Preferences.qaPristine && !QaLifecycle.enabled else { return }
         #endif
@@ -85,6 +86,7 @@ class PreferencesEvents {
         case "updatePolicy": applyUpdatePolicyPreference()
         case "dockPreviewEnabled", "dockPreviewDelay", "dockPreviewSize": DockHoverPreview.preferenceChanged()
         case let k where k.hasPrefix("windowSnap"): WindowSnapper.reloadHotKeys()
+        case let k where k.hasPrefix("clipboard"): ClipboardManager.reloadPreferences()
         case let k where preferencesRequiringUiReset.contains(k): App.resetPreferencesDependentComponents()
         case let k where isOverrideKey(k) || isPerShortcutGroupingKey(k): App.resetPreferencesDependentComponents()
         default: break

@@ -317,7 +317,13 @@ extension NSWindow {
     }
 
     func hideAppIfLastWindowIsClosed() {
-        if (!NSApp.windows.contains { $0.isVisible && $0.className != "NSStatusBarWindow" && $0.windowNumber != windowNumber }) {
+        let hasOtherVisibleWindow = NSApp.windows.contains {
+            $0.isVisible
+                && $0.className != "NSStatusBarWindow"
+                && !($0 is NSPanel)
+                && $0.windowNumber != windowNumber
+        }
+        if !hasOtherVisibleWindow {
             App.shared.hide(nil)
         }
     }

@@ -404,3 +404,27 @@
 
 /* Window snapping quarter screen */
 "Quarter Screen" = "Quarter Screen";
+
+/* Clipboard History */
+"Clipboard" = "Clipboard";
+"Clipboard History…" = "Clipboard History…";
+"Enable clipboard history" = "Enable clipboard history";
+"Record copied text and screenshots in the background. Password manager entries are automatically ignored." = "Record copied text and screenshots in the background. Password manager entries are automatically ignored.";
+"Open clipboard shortcut" = "Open clipboard shortcut";
+"Maximum history items" = "Maximum history items";
+"Save screenshots & images" = "Save screenshots & images";
+"Stores PNG thumbnails locally up to 80 MB with automatic cleanup." = "Stores PNG thumbnails locally up to 80 MB with automatic cleanup.";
+"Stored history" = "Stored history";
+"Open Clipboard…" = "Open Clipboard…";
+"Clear History" = "Clear History";
+"Search clipboard history…" = "Search clipboard history…";
+"No clipboard history yet" = "No clipboard history yet";
+"No matching items" = "No matching items";
+"↩ Paste   ⌥1–9 Quick Paste   ⌘⌫ Delete   Esc Close" = "↩ Paste   ⌥1–9 Quick Paste   ⌘⌫ Delete   Esc Close";
+"Screenshot" = "Screenshot";
+"Screenshot Image PNG" = "Screenshot Image PNG";
+"Just now" = "Just now";
+"%d items" = "%d items";
+"Paste" = "Paste";
+"Copy Only" = "Copy Only";
+"Delete" = "Delete";

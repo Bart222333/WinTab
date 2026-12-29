@@ -57,6 +57,10 @@ class Preferences {
             "windowSnapNextDisplay": "true",
             "windowSnapPreviousDisplay": "true",
             "windowSnapMinimize": "true",
+            "clipboardEnabled": "true",
+            "clipboardShortcut": ClipboardShortcutPreference.shiftCommandV.indexAsString,
+            "clipboardMaxItems": ClipboardMaxItemsPreference.items50.indexAsString,
+            "clipboardSaveImages": "true",
             "qaMenuOnLaunch": "false",
             "screenRecordingPermissionSkipped": "false",
             "trackpadHapticFeedbackEnabled": "true",
@@ -146,6 +150,10 @@ class Preferences {
     static var windowSnapNextDisplay: Bool { CachedUserDefaults.bool("windowSnapNextDisplay") }
     static var windowSnapPreviousDisplay: Bool { CachedUserDefaults.bool("windowSnapPreviousDisplay") }
     static var windowSnapMinimize: Bool { CachedUserDefaults.bool("windowSnapMinimize") }
+    static var clipboardEnabled: Bool { CachedUserDefaults.bool("clipboardEnabled") }
+    static var clipboardShortcut: ClipboardShortcutPreference { CachedUserDefaults.macroPref("clipboardShortcut", ClipboardShortcutPreference.allCases) }
+    static var clipboardMaxItems: ClipboardMaxItemsPreference { CachedUserDefaults.macroPref("clipboardMaxItems", ClipboardMaxItemsPreference.allCases) }
+    static var clipboardSaveImages: Bool { CachedUserDefaults.bool("clipboardSaveImages") }
     static var qaMenuOnLaunch: Bool { CachedUserDefaults.bool("qaMenuOnLaunch") }
     static var screenRecordingPermissionSkipped: Bool { CachedUserDefaults.bool("screenRecordingPermissionSkipped") }
     static var settingsWindowShownOnFirstLaunch: Bool { CachedUserDefaults.bool("settingsWindowShownOnFirstLaunch") }

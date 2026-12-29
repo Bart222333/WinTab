@@ -404,3 +404,27 @@
 
 /* Window snapping quarter screen */
 "Quarter Screen" = "四分之一屏";
+
+/* Clipboard History */
+"Clipboard" = "剪贴板";
+"Clipboard History…" = "剪贴板历史…";
+"Enable clipboard history" = "启用剪贴板历史";
+"Record copied text and screenshots in the background. Password manager entries are automatically ignored." = "后台记录复制的文本与截图，自动忽略密码管理器写入的敏感内容。";
+"Open clipboard shortcut" = "呼出快捷键";
+"Maximum history items" = "最大保留条数";
+"Save screenshots & images" = "保存截图与图片";
+"Stores PNG thumbnails locally up to 80 MB with automatic cleanup." = "本地保存 PNG 与缩略图，上限 80 MB 并自动淘汰旧图。";
+"Stored history" = "当前历史记录";
+"Open Clipboard…" = "打开剪贴板…";
+"Clear History" = "清空历史";
+"Search clipboard history…" = "搜索剪贴板历史…";
+"No clipboard history yet" = "暂无剪贴板历史";
+"No matching items" = "未找到匹配记录";
+"↩ Paste   ⌥1–9 Quick Paste   ⌘⌫ Delete   Esc Close" = "↩ 粘贴   ⌥1–9 直选   ⌘⌫ 删除   Esc 关闭";
+"Screenshot" = "截图";
+"Screenshot Image PNG" = "截图 图片 PNG";
+"Just now" = "刚刚";
+"%d items" = "%d 条";
+"Paste" = "粘贴";
+"Copy Only" = "仅复制";
+"Delete" = "删除";
