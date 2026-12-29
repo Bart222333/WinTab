@@ -743,6 +743,7 @@ extension App: NSApplicationDelegate {
         // WinTab ships unlocked: always Pro. No trial clock, no feature locks, no upgrade nags.
         LicenseManager.shared.mockProUser()
         SystemPermissions.ensurePermissionsAreGranted()
+        WinTabUpdateChecker.checkInBackgroundIfNeeded()
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {

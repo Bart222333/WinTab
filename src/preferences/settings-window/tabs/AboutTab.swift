@@ -1,8 +1,8 @@
 import Cocoa
 
 class AboutTab {
-    static let websiteURL = "https://github.com/Bart222333/WinTab"
-    static let websiteDisplay = "github.com/Bart222333/WinTab"
+    static let websiteURL = "https://github.com/Bart222333/app-updates/releases"
+    static let websiteDisplay = "github.com/Bart222333/app-updates/releases"
 
     static func makeContentView(_ fitToContent: Bool = true, _ showFeedbackButton: Bool = true, _ centerHero: Bool = false) -> NSView {
         AboutCardView()
@@ -24,7 +24,7 @@ class AboutTab {
 private final class AboutCardView: NSView {
     private let glowLayer = CAGradientLayer()
     private let versionPill = NSView()
-    private let versionLabel = NSTextField(labelWithString: "v\(App.version)")
+    private let versionLabel = NSTextField(labelWithString: "v\(WinTabUpdateChecker.releaseVersion)")
     private let divider = NSView()
 
     override init(frame: NSRect) {
@@ -387,9 +387,11 @@ class AboutWindow: NSPanel {
 
 /// 轻量级统一更新检查器：读取公开的 app-updates 清单（versions.json），源码仓库可保持私有
 final class WinTabUpdateChecker: NSObject {
-    private static let appKey = "WinTab"
+    private static let primaryAppKey = "BenTab"
+    private static let legacyAppKey = "WinTab"
     /// 独立发布版本号（与上游 AltTab 的 CFBundleVersion=11.12.0 隔离，避免破坏 PreferencesMigrations）
-    private static let releaseVersion = "1.1.1"
+    internal static let releaseVersion = "1.1.2"
+    internal static let releaseBuild = 4
     private static let manifestURL = URL(string: "https://raw.githubusercontent.com/Bart222333/app-updates/main/versions.json")!
     private static let lastCheckKey = "WinTab.UpdateChecker.lastCheckTimestamp"
     private static let autoCheckInterval: TimeInterval = 24 * 60 * 60
@@ -440,14 +442,16 @@ final class WinTabUpdateChecker: NSObject {
                       (200...299).contains(http.statusCode),
                       let data,
                       let manifest = try? JSONDecoder().decode(Manifest.self, from: data),
-                      let latest = manifest.apps[appKey] else {
+                      let latest = manifest.apps[primaryAppKey] ?? manifest.apps[legacyAppKey] else {
                     if interactive {
                         showAlert(title: "检查更新失败", message: "更新清单暂不可用，请稍后重试。")
                     }
                     return
                 }
                 UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: lastCheckKey)
-                if compareSemver(latest.version, currentVersion) > 0 {
+                let cmp = compareSemver(latest.version, currentVersion)
+                let hasUpdate = cmp > 0 || (cmp == 0 && (latest.build ?? 0) > releaseBuild)
+                if hasUpdate {
                     showUpdateAlert(latest: latest, currentVersion: currentVersion)
                 } else if interactive {
                     showAlert(title: "已是最新版本", message: "当前 BenTab v\(currentVersion) 已是最新版本。")
@@ -486,7 +490,8 @@ final class WinTabUpdateChecker: NSObject {
         let alert = NSAlert()
         alert.alertStyle = .informational
         alert.messageText = "发现 BenTab 新版本 v\(latest.version)"
-        var details = "当前版本：v\(currentVersion)\n最新版本：v\(latest.version)"
+        var details = "当前版本：v\(currentVersion) (build \(releaseBuild))\n最新版本：v\(latest.version)"
+        if let latestBuild = latest.build { details += " (build \(latestBuild))" }
         if let date = latest.release_date, !date.isEmpty { details += "（\(date)）" }
         if let notes = latest.notes, !notes.isEmpty { details += "\n\n更新内容：\n\(notes)" }
         alert.informativeText = details

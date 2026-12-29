@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# WinTab 双架构打包脚本：产出 dist/WinTab.app（ARM64 专用）与 dist/WinTab-Universal.app（通用 + .zip）
+# BenTab 双架构打包脚本：产出 dist/BenTab.app（ARM64 专用）、dist/BenTab-arm64.app.zip 与 dist/BenTab-Universal.app.zip
+# 注意：所有分发压缩包解压后的顶层目录均为 BenTab.app（不带 -Universal 后缀）
 # 用法：./scripts/package_dual.sh [--build]
 set -euo pipefail
 
@@ -9,8 +10,10 @@ cd "$ROOT_DIR"
 
 SRC_APP="$ROOT_DIR/DerivedData/Build/Products/Release/WinTab.app"
 DIST_DIR="$ROOT_DIR/dist"
-ARM_APP="$DIST_DIR/WinTab.app"
-UNI_APP="$DIST_DIR/WinTab-Universal.app"
+ARM_APP="$DIST_DIR/BenTab.app"
+ARM_ZIP="$DIST_DIR/BenTab-arm64.app.zip"
+UNI_ZIP="$DIST_DIR/BenTab-Universal.app.zip"
+SIGN_SCRIPT="$HOME/.config/codesigning/sign-local.sh"
 
 DO_BUILD=0
 for arg in "$@"; do
@@ -20,18 +23,25 @@ for arg in "$@"; do
   esac
 done
 
-if [ "$DO_BUILD" = "1" ] || [ ! -d "$SRC_APP" ]; then
+# 若显式要求 --build，或产物不存在，或源码/资源比产物更新，则执行 xcodebuild
+if [ "$DO_BUILD" = "1" ] || [ ! -d "$SRC_APP" ] || [ -n "$(find "$ROOT_DIR/src" "$ROOT_DIR/resources" "$ROOT_DIR/Info.plist" -newer "$SRC_APP/Contents/MacOS/WinTab" -print -quit 2>/dev/null || true)" ]; then
   echo "==> 编译 Release (Universal)..."
   xcodebuild -project WinTab.xcodeproj -scheme Release -configuration Release -derivedDataPath DerivedData
 fi
 
 [ -d "$SRC_APP" ] || { echo "错误：未找到 $SRC_APP" >&2; exit 1; }
+[ -x "$SIGN_SCRIPT" ] || { echo "错误：未找到固定签名脚本 $SIGN_SCRIPT" >&2; exit 1; }
 
 mkdir -p "$DIST_DIR"
+# 清理历史残留旧名包与临时目录
+rm -rf "$DIST_DIR"/WinTab* "$DIST_DIR"/BenTab-Universal.app
 
-echo "==> 复制通用双架构包 → $(basename "$UNI_APP")..."
-rm -rf "$UNI_APP"
-ditto "$SRC_APP" "$UNI_APP"
+STAGE_UNI_DIR="$(mktemp -d "${TMPDIR:-/tmp}/bentab-universal.XXXXXX")"
+trap 'rm -rf "$STAGE_UNI_DIR"' EXIT
+UNI_STAGE_APP="$STAGE_UNI_DIR/BenTab.app"
+
+echo "==> 组装通用双架构包（临时目录 BenTab.app）..."
+ditto "$SRC_APP" "$UNI_STAGE_APP"
 
 echo "==> 复制并瘦身 ARM64 专用包 → $(basename "$ARM_APP")..."
 rm -rf "$ARM_APP"
@@ -71,22 +81,19 @@ for root, _, files in os.walk(app):
                 saved += (old_sz - os.path.getsize(p))
             elif os.path.exists(tmp):
                 os.remove(tmp)
-print(f"  WinTab.app 已瘦身 {thinned} 个通用二进制，释放 {saved / 1024 / 1024:.1f} MB")
+print(f"  BenTab.app 已瘦身 {thinned} 个通用二进制，释放 {saved / 1024 / 1024:.1f} MB")
 PYEOF
 
-if [ -x "$HOME/.config/codesigning/sign-local.sh" ]; then
-  echo "==> 固定本地证书签名..."
-  "$HOME/.config/codesigning/sign-local.sh" "$ARM_APP"
-  "$HOME/.config/codesigning/sign-local.sh" "$UNI_APP"
-else
-  echo "==> 提示：未找到 $HOME/.config/codesigning/sign-local.sh，仅对瘦身后的 WinTab.app 做临时 ad-hoc 签名"
-  codesign --force --deep --sign - "$ARM_APP"
-fi
+echo "==> 固定本地证书签名（Peter Local Code Signing）..."
+"$SIGN_SCRIPT" "$ARM_APP"
+"$SIGN_SCRIPT" "$UNI_STAGE_APP"
 
-echo "==> 打包分发压缩包 $(basename "${UNI_APP}.zip")..."
-rm -f "${UNI_APP}.zip"
-ditto -c -k --sequesterRsrc --keepParent "$UNI_APP" "${UNI_APP}.zip"
+echo "==> 打包分发压缩包 $(basename "$ARM_ZIP") 与 $(basename "$UNI_ZIP")..."
+rm -f "$ARM_ZIP" "$UNI_ZIP"
+ditto -c -k --sequesterRsrc --keepParent "$ARM_APP" "$ARM_ZIP"
+ditto -c -k --sequesterRsrc --keepParent "$UNI_STAGE_APP" "$UNI_ZIP"
 
 echo "==> 完成："
-echo "  ARM64: $ARM_APP ($(lipo -archs "$ARM_APP/Contents/MacOS/WinTab"))"
-echo "  通用版: $UNI_APP ($(lipo -archs "$UNI_APP/Contents/MacOS/WinTab")) + .zip"
+echo "  ARM64 .app:   $ARM_APP ($(lipo -archs "$ARM_APP/Contents/MacOS/WinTab"))"
+echo "  ARM64 .zip:   $ARM_ZIP"
+echo "  通用版 .zip:  $UNI_ZIP ($(lipo -archs "$UNI_STAGE_APP/Contents/MacOS/WinTab"))"

@@ -63,7 +63,10 @@ class MainMenu {
 
     private static func appMenuItem() -> NSMenuItem {
         let menu = NSMenu(title: "BenTab")
-        menu.addItem(item("Preferences…", "orderFrontPreferencesPanel:", ","))
+        let settingsItem = NSMenuItem(title: "Settings…", action: #selector(App.showSettingsWindow), keyEquivalent: ",")
+        settingsItem.keyEquivalentModifierMask = .command
+        settingsItem.target = App.self
+        menu.addItem(settingsItem)
         menu.addItem(.separator())
         let servicesItem = NSMenuItem(title: "Services", action: nil, keyEquivalent: "")
         let servicesMenu = NSMenu(title: "Services")

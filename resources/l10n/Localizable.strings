@@ -29,7 +29,7 @@
 "A little time." = "A little time.";
 
 /* No comment provided by engineer. */
-"A new version of WinTab is available" = "A new version of WinTab is available";
+"A new version of WinTab is available" = "A new version of BenTab is available";
 
 /* Menubar option. %@ is WinTab */
 "About %@" = "About %@";
@@ -383,7 +383,7 @@
 "Gesture" = "Gesture";
 
 /* No comment provided by engineer. */
-"Get more from WinTab with Pro" = "Get more from WinTab with Pro";
+"Get more from WinTab with Pro" = "Get more from BenTab with Pro";
 
 /* Menubar option */
 "Get Pro" = "Get Pro";
@@ -414,7 +414,7 @@
 "Group tabs" = "Group tabs";
 
 /* No comment provided by engineer. */
-"Help improve WinTab" = "Help improve WinTab";
+"Help improve WinTab" = "Help improve BenTab";
 
 /* No comment provided by engineer. */
 "Hide" = "Hide";
@@ -498,7 +498,7 @@
 "License doesn't cover this version" = "License doesn't cover this version";
 
 /* No comment provided by engineer. */
-"License will remain valid and usable to activate WinTab on any machine" = "License will remain valid and usable to activate WinTab on any machine";
+"License will remain valid and usable to activate WinTab on any machine" = "License will remain valid and usable to activate BenTab on any machine";
 
 /* No comment provided by engineer. */
 "Light" = "Light";
@@ -513,7 +513,7 @@
 "Machine %@" = "Machine %@";
 
 /* No comment provided by engineer. */
-"macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. WinTab cannot use them.\n\nYour change would assign one of these to: %@." = "macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. WinTab cannot use them.\n\nYour change would assign one of these to: %@.";
+"macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. WinTab cannot use them.\n\nYour change would assign one of these to: %@." = "macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. BenTab cannot use them.\n\nYour change would assign one of these to: %@.";
 
 /* No comment provided by engineer. */
 "Manage activations, view receipts, etc" = "Manage activations, view receipts, etc";
@@ -624,7 +624,7 @@
 "Pick a machine to deactivate so you can activate here." = "Pick a machine to deactivate so you can activate here.";
 
 /* LetsMove replacement alert */
-"Please drag WinTab into the Applications folder manually." = "Please drag WinTab into the Applications folder manually.";
+"Please drag WinTab into the Applications folder manually." = "Please drag BenTab into the Applications folder manually.";
 
 /* No comment provided by engineer. */
 "Please fill in the form" = "Please fill in the form";
@@ -732,7 +732,7 @@
 "Screen Recording" = "Screen Recording";
 
 /* No comment provided by engineer. */
-"Screen showing WinTab" = "Screen showing WinTab";
+"Screen showing WinTab" = "Screen showing BenTab";
 
 /* No comment provided by engineer. */
 "Search" = "Search";
@@ -1044,7 +1044,7 @@
 "What happened, and what did you expect?" = "What happened, and what did you expect?";
 
 /* No comment provided by engineer. */
-"What would make WinTab more useful for you?" = "What would make WinTab more useful for you?";
+"What would make WinTab more useful for you?" = "What would make BenTab more useful for you?";
 
 /* No comment provided by engineer. */
 "When disabled, avoids the macOS purple screen-recording indicator, and avoids flickers when playing DRM video. Thumbnails will be less up-to-date." = "When disabled, avoids the macOS purple screen-recording indicator, and avoids flickers when playing DRM video. Thumbnails will be less up-to-date.";
@@ -1086,49 +1086,49 @@
 "Windows under the cursor" = "Windows under the cursor";
 
 /* No comment provided by engineer. */
-"WinTab couldn’t access the keyboard or mouse. You can try again or quit WinTab." = "WinTab couldn’t access the keyboard or mouse. You can try again or quit WinTab.";
+"WinTab couldn’t access the keyboard or mouse. You can try again or quit WinTab." = "BenTab couldn’t access the keyboard or mouse. You can try again or quit BenTab.";
 
 /* No comment provided by engineer. */
-"WinTab couldn’t start." = "WinTab couldn’t start.";
+"WinTab couldn’t start." = "BenTab couldn’t start.";
 
 /* No comment provided by engineer. */
-"WinTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "WinTab crashed last time you used it. Sending a crash report will help get the issue fixed";
+"WinTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "BenTab crashed last time you used it. Sending a crash report will help get the issue fixed";
 
 /* Permission guide; placeholder is the Done button */
-"WinTab doesn’t support app-specific access. Click %@" = "WinTab doesn’t support app-specific access. Click %@";
+"WinTab doesn’t support app-specific access. Click %@" = "BenTab doesn’t support app-specific access. Click %@";
 
 /* Onboarding popover */
-"WinTab is ready" = "WinTab is ready";
+"WinTab is ready" = "BenTab is ready";
 
 /* Menubar callout. %@ is one or more feature names, e.g. Thumbnails */
-"WinTab is running without Screen Recording permissions. %@ won’t show." = "WinTab is running without Screen Recording permissions. %@ won’t show.";
+"WinTab is running without Screen Recording permissions. %@ won’t show." = "BenTab is running without Screen Recording permissions. %@ won’t show.";
 
 /* Permission guide */
-"WinTab needs access to all apps to switch between their windows." = "WinTab needs access to all apps to switch between their windows.";
+"WinTab needs access to all apps to switch between their windows." = "BenTab needs access to all apps to switch between their windows.";
 
 /* No comment provided by engineer. */
-"WinTab preferences file is a symlink. macOS doesn’t support symlink for preferences. Please use a valid file instead of a symlink here:" = "WinTab preferences file is a symlink. macOS doesn’t support symlink for preferences. Please use a valid file instead of a symlink here:";
+"WinTab preferences file is a symlink. macOS doesn’t support symlink for preferences. Please use a valid file instead of a symlink here:" = "BenTab preferences file is a symlink. macOS doesn’t support symlink for preferences. Please use a valid file instead of a symlink here:";
 
 /* No comment provided by engineer. */
-"WinTab preferences file isn’t writable by your account. Please fix ownership and permissions of the file here:" = "WinTab preferences file isn’t writable by your account. Please fix ownership and permissions of the file here:";
+"WinTab preferences file isn’t writable by your account. Please fix ownership and permissions of the file here:" = "BenTab preferences file isn’t writable by your account. Please fix ownership and permissions of the file here:";
 
 /* No comment provided by engineer. */
-"WinTab Pro" = "WinTab Pro";
+"WinTab Pro" = "BenTab Pro";
 
 /* No comment provided by engineer. */
-"WinTab Pro is still here" = "WinTab Pro is still here";
+"WinTab Pro is still here" = "BenTab Pro is still here";
 
 /* Permissions window title */
-"WinTab requires some permissions" = "WinTab requires some permissions";
+"WinTab requires some permissions" = "BenTab requires some permissions";
 
 /* Permissions window */
-"WinTab requires this permission to focus windows for you." = "WinTab requires this permission to focus windows for you.";
+"WinTab requires this permission to focus windows for you." = "BenTab requires this permission to focus windows for you.";
 
 /* Permissions window */
-"WinTab requires this permission to show you pictures of each window." = "WinTab requires this permission to show you pictures of each window.";
+"WinTab requires this permission to show you pictures of each window." = "BenTab requires this permission to show you pictures of each window.";
 
 /* No comment provided by engineer. */
-"WinTab will show if the window is currently minimized or fullscreen with a status icon." = "WinTab will show if the window is currently minimized or fullscreen with a status icon.";
+"WinTab will show if the window is currently minimized or fullscreen with a status icon." = "BenTab will show if the window is currently minimized or fullscreen with a status icon.";
 
 /* No comment provided by engineer. */
 "With Pro" = "With Pro";
@@ -1149,22 +1149,22 @@
 "You may need to disable some conflicting system gestures" = "You may need to disable some conflicting system gestures";
 
 /* No comment provided by engineer. */
-"You reached for WinTab Pro this week" = "You reached for WinTab Pro this week";
+"You reached for WinTab Pro this week" = "You reached for BenTab Pro this week";
 
 /* No comment provided by engineer. */
 "You're running v%1$@. v%2$@ is available. The bug you're seeing may already be fixed — please update first and check before reporting." = "You're running v%1$@. v%2$@ is available. The bug you're seeing may already be fixed — please update first and check before reporting.";
 
 /* Usage count, then rounded number of 30-day months (2 to 12). Counts shortcut uses, not completed switches. */
-"You've used WinTab %@ times over the last %d months." = "You've used WinTab %1$@ times over the last %2$d months.";
+"You've used WinTab %@ times over the last %d months." = "You've used BenTab %1$@ times over the last %2$d months.";
 
 /* No comment provided by engineer. */
 "Your feedback will be submitted as a public GitHub issue." = "Your feedback will be submitted as a public GitHub issue.";
 
 /* Permissions setup is not finished */
-"Your Pro trial starts when WinTab is ready" = "Your Pro trial starts when WinTab is ready";
+"Your Pro trial starts when WinTab is ready" = "Your Pro trial starts when BenTab is ready";
 
 /* No comment provided by engineer. */
-"Your settings reset every time WinTab restarts." = "Your settings reset every time WinTab restarts.";
+"Your settings reset every time WinTab restarts." = "Your settings reset every time BenTab restarts.";
 
 /* No comment provided by engineer. */
-"Your WinTab Pro trial has ended" = "Your WinTab Pro trial has ended";
+"Your WinTab Pro trial has ended" = "Your BenTab Pro trial has ended";

@@ -659,20 +659,13 @@ class SettingsWindow: NSWindow {
             // too far in.
             sidebarScrollView.leadingAnchor.constraint(equalTo: parent.leadingAnchor),
             sidebarScrollView.trailingAnchor.constraint(equalTo: parent.trailingAnchor),
-            sidebarScrollView.bottomAnchor.constraint(equalTo: upgradeButton.topAnchor, constant: -10),
+            sidebarScrollView.bottomAnchor.constraint(equalTo: quitButton.topAnchor, constant: -10),
         ])
     }
 
     private func setupUpgradeButton(_ parent: NSView) {
-        upgradeButton.target = self
-        upgradeButton.action = #selector(upgradeButtonClicked)
-        upgradeButton.translatesAutoresizingMaskIntoConstraints = false
-        parent.addSubview(upgradeButton)
-        NSLayoutConstraint.activate([
-            upgradeButton.leadingAnchor.constraint(equalTo: parent.leadingAnchor, constant: Self.sidebarHorizontalPadding),
-            upgradeButton.bottomAnchor.constraint(equalTo: quitButton.topAnchor, constant: -20),
-            upgradeButton.widthAnchor.constraint(equalTo: quitButton.widthAnchor),
-        ])
+        // 个人自用版全功能常驻解锁，隐藏侧栏底部的商业化 Pro 状态胶囊
+        upgradeButton.isHidden = true
     }
 
     @objc private func upgradeButtonClicked() {
@@ -1388,7 +1381,7 @@ extension SettingsWindow: NSWindowDelegate {
         if isShowingUpgradeView {
             UpgradeTab.refreshStatus()
         }
-        guard !hasPlayedShine else { return }
+        guard !hasPlayedShine, !upgradeButton.isHidden else { return }
         hasPlayedShine = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
             self?.upgradeButton.playShineAnimation()
