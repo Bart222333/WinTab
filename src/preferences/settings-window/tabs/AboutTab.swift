@@ -388,6 +388,8 @@ class AboutWindow: NSPanel {
 /// 轻量级统一更新检查器：读取公开的 app-updates 清单（versions.json），源码仓库可保持私有
 final class WinTabUpdateChecker: NSObject {
     private static let appKey = "WinTab"
+    /// 独立发布版本号（与上游 AltTab 的 CFBundleVersion=11.12.0 隔离，避免破坏 PreferencesMigrations）
+    private static let releaseVersion = "1.1.1"
     private static let manifestURL = URL(string: "https://raw.githubusercontent.com/Bart222333/app-updates/main/versions.json")!
     private static let lastCheckKey = "WinTab.UpdateChecker.lastCheckTimestamp"
     private static let autoCheckInterval: TimeInterval = 24 * 60 * 60
@@ -421,9 +423,9 @@ final class WinTabUpdateChecker: NSObject {
         guard !isChecking else { return }
         isChecking = true
 
-        let currentVersion = App.version
+        let currentVersion = releaseVersion
         var req = URLRequest(url: manifestURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
-        req.setValue("WinTab/\(currentVersion)", forHTTPHeaderField: "User-Agent")
+        req.setValue("BenTab/\(currentVersion)", forHTTPHeaderField: "User-Agent")
 
         URLSession.shared.dataTask(with: req) { data, response, error in
             DispatchQueue.main.async {
@@ -448,7 +450,7 @@ final class WinTabUpdateChecker: NSObject {
                 if compareSemver(latest.version, currentVersion) > 0 {
                     showUpdateAlert(latest: latest, currentVersion: currentVersion)
                 } else if interactive {
-                    showAlert(title: "已是最新版本", message: "当前 WinTab v\(currentVersion) 已是最新版本。")
+                    showAlert(title: "已是最新版本", message: "当前 BenTab v\(currentVersion) 已是最新版本。")
                 }
             }
         }.resume()
@@ -483,7 +485,7 @@ final class WinTabUpdateChecker: NSObject {
         activateApp()
         let alert = NSAlert()
         alert.alertStyle = .informational
-        alert.messageText = "发现 WinTab 新版本 v\(latest.version)"
+        alert.messageText = "发现 BenTab 新版本 v\(latest.version)"
         var details = "当前版本：v\(currentVersion)\n最新版本：v\(latest.version)"
         if let date = latest.release_date, !date.isEmpty { details += "（\(date)）" }
         if let notes = latest.notes, !notes.isEmpty { details += "\n\n更新内容：\n\(notes)" }

@@ -8,7 +8,7 @@
 "4-finger Vertical Swipe" = "4-finger Vertical Swipe";
 "A debug profile (versions, settings, hardware) is attached to help diagnose the issue." = "A debug profile (versions, settings, hardware) is attached to help diagnose the issue.";
 "A little time." = "A little time.";
-"A new version of WinTab is available" = "A new version of WinTab is available";
+"A new version of WinTab is available" = "A new version of BenTab is available";
 "About %@" = "About %@";
 "Accessibility" = "Accessibility";
 "Activate" = "Activate";
@@ -31,18 +31,18 @@
 "All Windows" = "All Windows";
 "Allowed" = "Allowed";
 "Alphabetical Order" = "Alphabetical Order";
-"WinTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "WinTab crashed last time you used it. Sending a crash report will help get the issue fixed";
-"WinTab doesn’t support app-specific access. Click %@" = "WinTab doesn’t support app-specific access\nClick %@";
-"WinTab is ready" = "WinTab is ready";
-"WinTab is running without Screen Recording permissions. %@ won’t show." = "WinTab is running without Screen Recording permissions. %@ won’t show.";
-"WinTab needs access to all apps to switch between their windows." = "WinTab needs access to all apps to switch between their windows.";
-"WinTab preferences file is a symlink. macOS doesn’t support symlink for preferences. Please use a valid file instead of a symlink here:" = "WinTab preferences file is a symlink. macOS doesn’t support symlink for preferences. Please use a valid file instead of a symlink here:";
-"WinTab preferences file isn’t writable by your account. Please fix ownership and permissions of the file here:" = "WinTab preferences file isn’t writable by your account. Please fix ownership and permissions of the file here:";
-"WinTab Pro" = "WinTab Pro";
-"WinTab requires some permissions" = "WinTab requires some permissions";
-"WinTab requires this permission to focus windows for you." = "WinTab requires this permission to focus windows for you.";
-"WinTab requires this permission to show you pictures of each window." = "WinTab requires this permission to show you pictures of each window.";
-"WinTab will show if the window is currently minimized or fullscreen with a status icon." = "WinTab will show if the window is currently minimized or fullscreen with a status icon.";
+"WinTab crashed last time you used it. Sending a crash report will help get the issue fixed" = "BenTab crashed last time you used it. Sending a crash report will help get the issue fixed";
+"WinTab doesn’t support app-specific access. Click %@" = "BenTab doesn’t support app-specific access\nClick %@";
+"WinTab is ready" = "BenTab is ready";
+"WinTab is running without Screen Recording permissions. %@ won’t show." = "BenTab is running without Screen Recording permissions. %@ won’t show.";
+"WinTab needs access to all apps to switch between their windows." = "BenTab needs access to all apps to switch between their windows.";
+"WinTab preferences file is a symlink. macOS doesn’t support symlink for preferences. Please use a valid file instead of a symlink here:" = "BenTab preferences file is a symlink. macOS doesn’t support symlink for preferences. Please use a valid file instead of a symlink here:";
+"WinTab preferences file isn’t writable by your account. Please fix ownership and permissions of the file here:" = "BenTab preferences file isn’t writable by your account. Please fix ownership and permissions of the file here:";
+"WinTab Pro" = "BenTab Pro";
+"WinTab requires some permissions" = "BenTab requires some permissions";
+"WinTab requires this permission to focus windows for you." = "BenTab requires this permission to focus windows for you.";
+"WinTab requires this permission to show you pictures of each window." = "BenTab requires this permission to show you pictures of each window.";
+"WinTab will show if the window is currently minimized or fullscreen with a status icon." = "BenTab will show if the window is currently minimized or fullscreen with a status icon.";
 "Always" = "Always";
 "Always send crash reports" = "Always send crash reports";
 "Dock hover preview" = "Dock hover preview";
@@ -144,7 +144,7 @@
 "Fullscreen/Defullscreen window" = "Fullscreen/Defullscreen window";
 "General" = "General";
 "Gesture" = "Gesture";
-"Get more from WinTab with Pro" = "Get more from WinTab with Pro";
+"Get more from WinTab with Pro" = "Get more from BenTab with Pro";
 "Get Pro" = "Get Pro";
 "Get Pro for this version" = "Get Pro for this version";
 "Get Pro to keep these features" = "Get Pro to keep these features";
@@ -154,7 +154,7 @@
 "Grant permission" = "Grant permission";
 "Group apps" = "Group apps";
 "Group tabs" = "Group tabs";
-"Help improve WinTab" = "Help improve WinTab";
+"Help improve WinTab" = "Help improve BenTab";
 "Hide" = "Hide";
 "Hide colored circles on mouse hover" = "Hide colored circles on mouse hover";
 "Hide Space number labels" = "Hide Space number labels";
@@ -181,7 +181,7 @@
 "Large" = "Large";
 "Later" = "Later";
 "License doesn't cover this version" = "License doesn't cover this version";
-"License will remain valid and usable to activate WinTab on any machine" = "License will remain valid and usable to activate WinTab on any machine";
+"License will remain valid and usable to activate WinTab on any machine" = "License will remain valid and usable to activate BenTab on any machine";
 "Light" = "Light";
 "Lost your license key?" = "Lost your license key?";
 "Lunch" = "Lunch";
@@ -218,7 +218,7 @@
 "Paste your license key:" = "Paste your license key:";
 "Photos" = "Photos";
 "Pick a machine to deactivate so you can activate here." = "Pick a machine to deactivate so you can activate here.";
-"Please drag WinTab into the Applications folder manually." = "Please drag WinTab into the Applications folder manually.";
+"Please drag WinTab into the Applications folder manually." = "Please drag BenTab into the Applications folder manually.";
 "Please fill in the form" = "Please fill in the form";
 "press" = "press";
 "Press %@" = "Press %@";
@@ -251,7 +251,7 @@
 "Screen including menu bar" = "Screen including menu bar";
 "Screen including mouse" = "Screen including mouse";
 "Screen Recording" = "Screen Recording";
-"Screen showing WinTab" = "Screen showing WinTab";
+"Screen showing WinTab" = "Screen showing BenTab";
 "Search" = "Search";
 "Search — find a window by typing" = "Search — find a window by typing";
 "Searches started during your trial: %@" = "Searches started during your trial: %@";
@@ -348,7 +348,7 @@
 "Welcome to %@" = "Welcome to %@";
 "What did you expect? What happened? Steps to reproduce…" = "What did you expect? What happened? Steps to reproduce…";
 "What happened, and what did you expect?" = "What happened, and what did you expect?";
-"What would make WinTab more useful for you?" = "What would make WinTab more useful for you?";
+"What would make WinTab more useful for you?" = "What would make BenTab more useful for you?";
 "When disabled, avoids the macOS purple screen-recording indicator, and avoids flickers when playing DRM video. Thumbnails will be less up-to-date." = "When disabled, avoids the macOS purple screen-recording indicator, and avoids flickers when playing DRM video. Thumbnails will be less up-to-date.";
 "When fullscreen" = "When fullscreen";
 "When no open window" = "When no open window";
@@ -367,28 +367,28 @@
 "You can change it anytime in Settings" = "You can change it anytime in Settings";
 "You can’t undo this action." = "You can’t undo this action.";
 "You may need to disable some conflicting system gestures" = "You may need to disable some conflicting system gestures";
-"You reached for WinTab Pro this week" = "You reached for WinTab Pro this week";
+"You reached for WinTab Pro this week" = "You reached for BenTab Pro this week";
 "You're running v%1$@. v%2$@ is available. The bug you're seeing may already be fixed — please update first and check before reporting." = "You're running v%1$@. v%2$@ is available. The bug you're seeing may already be fixed — please update first and check before reporting.";
-"Your WinTab Pro trial has ended" = "Your WinTab Pro trial has ended";
+"Your WinTab Pro trial has ended" = "Your BenTab Pro trial has ended";
 "Your feedback will be submitted as a public GitHub issue." = "Your feedback will be submitted as a public GitHub issue.";
-"Your Pro trial starts when WinTab is ready" = "Your Pro trial starts when WinTab is ready";
-"Your settings reset every time WinTab restarts." = "Your settings reset every time WinTab restarts.";
+"Your Pro trial starts when WinTab is ready" = "Your Pro trial starts when BenTab is ready";
+"Your settings reset every time WinTab restarts." = "Your settings reset every time BenTab restarts.";
 
 /* Startup recovery */
-"WinTab couldn’t start." = "WinTab couldn’t start.";
+"WinTab couldn’t start." = "BenTab couldn’t start.";
 
 /* Startup recovery */
-"WinTab couldn’t access the keyboard or mouse. You can try again or quit WinTab." = "WinTab couldn’t access the keyboard or mouse. You can try again or quit WinTab.";
+"WinTab couldn’t access the keyboard or mouse. You can try again or quit WinTab." = "BenTab couldn’t access the keyboard or mouse. You can try again or quit BenTab.";
 
 /* Startup recovery */
 "Try again" = "Try again";
-"WinTab Pro is still here" = "WinTab Pro is still here";
+"WinTab Pro is still here" = "BenTab Pro is still here";
 "Not now" = "Not now";
 "Search, extra shortcuts and App Icons are a one-time purchase away." = "Search, extra shortcuts and App Icons are a one-time purchase away.";
-"You've used WinTab %@ times over the last %d months." = "You've used WinTab %@ times over the last %d months.";
+"You've used WinTab %@ times over the last %d months." = "You've used BenTab %@ times over the last %d months.";
 "Arrow keys already assigned to other actions:\n%@" = "Arrow keys already assigned to other actions:\n%@";
 "Vim keys already assigned to other actions:\n%@" = "Vim keys already assigned to other actions:\n%@";
-"macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. WinTab cannot use them.\n\nYour change would assign one of these to: %@." = "macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. WinTab cannot use them.\n\nYour change would assign one of these to: %@.";
+"macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. WinTab cannot use them.\n\nYour change would assign one of these to: %@." = "macOS reserves ⌘⌥⎋, ⌘⌥⇧⎋, and ⌘⌥⇧⌃⎋ for Force Quit and they cannot be unbound. BenTab cannot use them.\n\nYour change would assign one of these to: %@.";
 
 /* Window snapping quarter screen */
 "Top Left" = "Top Left";

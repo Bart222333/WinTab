@@ -156,22 +156,24 @@ private final class SettingsSidebarCellView: NSTableCellView {
         selectionPill.isHidden = true
         addSubview(selectionPill, positioned: .below, relativeTo: iconView)
 
+        let pillWidth = SettingsWindow.sidebarPillWidth
+        let leftInset = SettingsWindow.sidebarHorizontalPadding
         NSLayoutConstraint.activate([
-            iconView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: SettingsWindow.sidebarItemContentInset),
+            hoverPill.leadingAnchor.constraint(equalTo: leadingAnchor, constant: leftInset),
+            hoverPill.widthAnchor.constraint(equalToConstant: pillWidth),
+            hoverPill.topAnchor.constraint(equalTo: topAnchor, constant: 1),
+            hoverPill.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -1),
+            selectionPill.leadingAnchor.constraint(equalTo: leadingAnchor, constant: leftInset),
+            selectionPill.widthAnchor.constraint(equalToConstant: pillWidth),
+            selectionPill.topAnchor.constraint(equalTo: topAnchor, constant: 1),
+            selectionPill.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -1),
+            iconView.leadingAnchor.constraint(equalTo: selectionPill.leadingAnchor, constant: 10),
             iconView.centerYAnchor.constraint(equalTo: centerYAnchor),
             iconView.widthAnchor.constraint(equalToConstant: 22),
             iconView.heightAnchor.constraint(equalToConstant: 22),
-            titleLabel.leadingAnchor.constraint(equalTo: iconView.trailingAnchor, constant: 6),
-            titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -SettingsWindow.sidebarItemContentInset),
+            titleLabel.leadingAnchor.constraint(equalTo: iconView.trailingAnchor, constant: 8),
+            titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: selectionPill.trailingAnchor, constant: -8),
             titleLabel.centerYAnchor.constraint(equalTo: centerYAnchor),
-            hoverPill.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
-            hoverPill.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
-            hoverPill.topAnchor.constraint(equalTo: topAnchor, constant: 1),
-            hoverPill.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -1),
-            selectionPill.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
-            selectionPill.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
-            selectionPill.topAnchor.constraint(equalTo: topAnchor, constant: 1),
-            selectionPill.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -1),
         ])
         refreshStyle()
     }
@@ -392,6 +394,10 @@ class SettingsWindow: NSWindow {
     /// `contentWidth`, so TGVs keep their natural width and gain a visible gutter on each side.
     static let sectionContentHorizontalMargin = CGFloat(15)
     static let sidebarWidth = max(175, makeQuitButton().intrinsicContentSize.width.rounded(.up) + 2 * sidebarHorizontalPadding)
+    static let sidebarPillWidth = min(
+        makeQuitButton().intrinsicContentSize.width.rounded(.up),
+        sidebarWidth - 2 * sidebarHorizontalPadding
+    )
     /// Outer left pad between the splitview divider and the TableGroupView background. Kept
     /// symmetric with `contentTrailingPadding` so the visible TGV "shoulders" match on both sides.
     private static let contentHorizontalPadding = CGFloat(5)
@@ -632,7 +638,7 @@ class SettingsWindow: NSWindow {
         sidebarTableView.backgroundColor = .clear
         sidebarTableView.focusRingType = .none
         sidebarTableView.usesAlternatingRowBackgroundColors = false
-        sidebarTableView.style = .sourceList
+        sidebarTableView.style = .plain
         // The sourceList highlight is drawn by the table on top of the cell in a fixed blue;
         // the cell draws its own inset pale pill instead (see `SettingsSidebarCellView`).
         sidebarTableView.selectionHighlightStyle = .none
@@ -662,16 +668,10 @@ class SettingsWindow: NSWindow {
         upgradeButton.action = #selector(upgradeButtonClicked)
         upgradeButton.translatesAutoresizingMaskIntoConstraints = false
         parent.addSubview(upgradeButton)
-        // Align with the sidebar source-list highlight: the scroll view sits flush against the
-        // sidebar edges and `.sourceList` adds its own ~10pt internal inset, so the highlight
-        // pill ends up at `sidebarHorizontalPadding` from each edge — same as the search field.
-        // The upgrade button matches that same edge.
-        let inset = Self.sidebarHorizontalPadding
         NSLayoutConstraint.activate([
-            upgradeButton.centerXAnchor.constraint(equalTo: parent.centerXAnchor),
+            upgradeButton.leadingAnchor.constraint(equalTo: parent.leadingAnchor, constant: Self.sidebarHorizontalPadding),
             upgradeButton.bottomAnchor.constraint(equalTo: quitButton.topAnchor, constant: -20),
-            upgradeButton.leadingAnchor.constraint(equalTo: parent.leadingAnchor, constant: inset),
-            upgradeButton.trailingAnchor.constraint(equalTo: parent.trailingAnchor, constant: -inset),
+            upgradeButton.widthAnchor.constraint(equalTo: quitButton.widthAnchor),
         ])
     }
 
@@ -684,9 +684,9 @@ class SettingsWindow: NSWindow {
         quitButton.translatesAutoresizingMaskIntoConstraints = false
         parent.addSubview(quitButton)
         NSLayoutConstraint.activate([
-            quitButton.centerXAnchor.constraint(equalTo: parent.centerXAnchor),
+            quitButton.leadingAnchor.constraint(equalTo: parent.leadingAnchor, constant: Self.sidebarHorizontalPadding),
             quitButton.bottomAnchor.constraint(equalTo: parent.bottomAnchor, constant: -10),
-            quitButton.widthAnchor.constraint(lessThanOrEqualTo: parent.widthAnchor, constant: -Self.sidebarHorizontalPadding * 2),
+            quitButton.widthAnchor.constraint(equalToConstant: Self.sidebarPillWidth),
         ])
     }
 
